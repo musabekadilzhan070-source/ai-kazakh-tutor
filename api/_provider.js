@@ -16,20 +16,30 @@ async function complete(messages) {
     return (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
   }
   if (p === 'gemini') {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
-      method: 'POST',
-      headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        contents: messages.map(x => ({ role: x.role === 'assistant' ? 'model' : 'user', parts: [{ text: x.content }] })),
-        generationConfig: { maxOutputTokens: 4000, temperature: 0.3 }
-      })
-    });
-    const j = await r.json();
-    if (!r.ok) throw new Error(r.status === 429 ? 'Gemini тегін лимиті уақытша бітті. Біраз күтіп, қайталаңыз.' : ((j.error && j.error.message) || 'Gemini API қатесі'));
-    const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
-    const text = parts.map(x => x.text || '').join('');
-    if (!text) throw new Error('AI бос жауап қайтарды. Қайталап көріңіз.');
-    return text;
+    // Free-tier models are sometimes overloaded (HTTP 503): try a short chain of models before giving up.
+    const chain = [...new Set([m, 'gemini-flash-lite-latest', 'gemini-2.5-flash'])];
+    let last = '';
+    for (const mod of chain) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mod)}:generateContent`, {
+        method: 'POST',
+        headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          contents: messages.map(x => ({ role: x.role === 'assistant' ? 'model' : 'user', parts: [{ text: x.content }] })),
+          generationConfig: { maxOutputTokens: 4000, temperature: 0.3 }
+        })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) {
+        const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+        const text = parts.map(x => x.text || '').join('');
+        if (text) return text;
+        last = 'AI бос жауап қайтарды. Қайталап көріңіз.'; continue;
+      }
+      if (r.status === 503 || r.status === 500 || r.status === 404) { last = 'Gemini қазір қатты жүктелген. Бірнеше секундтан кейін қайталаңыз.'; continue; }
+      if (r.status === 429) throw new Error('Gemini тегін лимиті уақытша бітті. Біраз күтіп, қайталаңыз.');
+      throw new Error((j.error && j.error.message) || 'Gemini API қатесі');
+    }
+    throw new Error(last || 'Gemini API қатесі');
   }
   throw new Error('AI кілті орнатылмаған');
 }
