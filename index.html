@@ -696,6 +696,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'){$('#notP').classList
 /* ---------- auth screen ---------- */
 let aMode='in';
 const AERR={'Invalid login credentials':'Email немесе құпия сөз қате.','User already registered':'Бұл email бұрын тіркелген. «Кіру» бетін қолданыңыз.','Email not confirmed':'Email әлі расталмаған. Поштаңыздағы сілтемені басыңыз.'};
+const kk=m=>{m=String(m||'');const w=m.match(/after (\d+) seconds?/);if(w)return `Қауіпсіздік үшін ${w[1]} секундтан кейін қайталаңыз.`;if(/rate limit/i.test(m))return 'Хат жіберу лимиті уақытша бітті. Біраз уақыттан кейін қайталаңыз.';if(/at least 6/i.test(m))return 'Құпия сөз кемінде 6 таңбадан тұруы керек.';if(/invalid.*email|email.*invalid/i.test(m))return 'Email дұрыс емес.';return AERR[m]||m};
 const amsg=(t,ok)=>{const m=$('#amsg');m.className='amsg '+(ok?'ok':'err');m.textContent=t};
 function setAMode(m){aMode=m;$$('#atab button').forEach(b=>b.classList.toggle('on',b.dataset.m==m));$('#amsg').className='amsg';
  $('#anf').style.display=m=='up'?'':'none';$('#apf').style.display=m=='reset'?'none':'';$('#afg').style.display=m=='in'?'':'none';
@@ -709,10 +710,10 @@ $('#af').onsubmit=async e=>{e.preventDefault();const em=$('#ae').value.trim(),pw
  if(aMode!='reset'&&pw.length<6)return amsg('Құпия сөз кемінде 6 таңбадан тұруы керек.');
  if(aMode=='up'&&!nm)return amsg('Атыңызды жазыңыз.');
  b.disabled=true;try{
-  if(aMode=='in'){const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)amsg(AERR[error.message]||error.message)}
+  if(aMode=='in'){const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)amsg(kk(error.message))}
   else if(aMode=='up'){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:nm},emailRedirectTo:location.origin}});
-   if(error)amsg(AERR[error.message]||error.message);else if(!data.session)amsg('Тіркелдіңіз! Поштаңызға растау сілтемесі жіберілді. Сілтемені басқан соң кіріңіз.',true)}
-  else{const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin});amsg(error?(error.message):'Сілтеме жіберілді. Поштаңызды тексеріңіз.',!error)}
+   if(error)amsg(kk(error.message));else if(!data.session){setAMode('in');amsg('Тіркелдіңіз! Поштаңызға ('+em+') растау сілтемесі жіберілді. Сілтемені басқан соң осы жерден кіріңіз.',true)}}
+  else{const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin});amsg(error?kk(error.message):'Сілтеме жіберілді. Поштаңызды тексеріңіз.',!error)}
  }catch(er){amsg('Байланыс қатесі. Интернетті тексеріп, қайталаңыз.')}b.disabled=false};
 async function enter(u){await loadUser(u);$('#auth').classList.remove('show');if(/access_token|type=/.test(location.hash))history.replaceState(null,'',location.pathname+'#home');lastHash=location.hash;render();tick()}
 async function boot(){
