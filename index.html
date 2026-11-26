@@ -255,6 +255,12 @@ table.log input:focus{border-color:var(--line);background:#fafaf8;outline:none}
 /* auth */
 .auth{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;overflow-y:auto;padding:clamp(12px,3vw,40px)}
 .auth.show{display:block}
+.admx{position:fixed;inset:0;z-index:75;background:var(--bg);display:none;overflow-y:auto;padding:clamp(12px,3vw,32px)}.admx.show{display:block}
+.admh{max-width:1240px;margin:0 auto 20px;display:flex;align-items:center;gap:14px;background:var(--blk);color:#fff;border-radius:28px;padding:12px 14px 12px 12px}
+.admh b{display:block;font-size:17px}.admh small{color:#a9abb0;font-size:12.5px}.admh .btn{margin-left:auto;background:#fff}
+.lg2{width:44px;height:44px;border-radius:50%;background:var(--lime);color:var(--blk);display:grid;place-items:center;flex:none}
+#admv{max-width:1240px;margin:0 auto}.pinf{max-width:420px;margin:6vh auto 0}.pinf .lg2{width:60px;height:60px;margin-bottom:14px;background:var(--blk);color:var(--lime)}
+.orgl{display:inline-block;margin-top:6px;color:#111214;font-weight:600}
 .authw{max-width:1100px;margin:0 auto;min-height:calc(100vh - 80px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:stretch}
 .ahero{background:var(--lime);border-radius:44px;padding:clamp(26px,4vw,48px);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:18px}
 .ahero .lg{width:64px;height:64px;border-radius:50%;background:var(--blk);display:grid;place-items:center}
@@ -314,6 +320,7 @@ table.log input:focus{border-color:var(--line);background:#fafaf8;outline:none}
 </main>
 </div></div>
 <div class="boot" id="boot"><span><span class="spin"></span> Жүктелуде…</span></div>
+<div class="admx" id="admx"><header class="admh"><span class="lg2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.5v5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9v-5l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><div><b>Организатор кабинеті</b><small>AI Kazakh Tutor · басқару панелі</small></div><button class="btn ghost sm" id="admo" onclick="admOut()">Шығу</button></header><main id="admv"></main></div>
 <div class="auth" id="auth"><div class="authw">
  <section class="ahero"><svg class="bl" viewBox="0 0 200 200" aria-hidden="true"><path d="M60 10c40-14 120-8 134 30s-6 60-30 92-60 46-92 30S20 120 28 86 22 24 60 10Z" fill="#e4f69e"/><path d="M84 30c30-8 86-2 94 26s-8 44-26 66-46 30-66 18-30-36-24-58 0-46 22-52Z" fill="#b8e23a"/></svg>
   <span class="lg"><svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M6 25V10c0-1.4 1.2-2.4 2.6-2.1L16 9.5V27l-7.6-1.2C7 25.6 6 25 6 25Z" fill="#fff"/><path d="M28 25V10c0-1.4-1.2-2.4-2.6-2.1L18 9.5V27l7.6-1.2C27 25.6 28 25 28 25Z" fill="#CDEE5A"/><circle cx="23" cy="15" r="2.2" fill="#111214"/></svg></span>
@@ -329,7 +336,7 @@ table.log input:focus{border-color:var(--line);background:#fafaf8;outline:none}
    <button class="btn" id="ab" style="width:100%;margin-top:4px">Кіру</button>
   </form>
   <button class="linkb" id="afg">Құпия сөзді ұмыттыңыз ба?</button>
-  <p class="note">Деректеріңіз қорғалған дерекқорда сақталады; оларды тек сіз көре аласыз.</p></section>
+  <p class="note">Деректеріңіз қорғалған дерекқорда сақталады; оларды тек сіз көре аласыз.</p><a class="linkb orgl" href="#admin">Организатор кіруі →</a></section>
 </div></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card"><h3 id="mt"></h3><textarea id="mx" rows="10" readonly></textarea><div class="bar"><button class="btn sm" id="mc">Жабу</button><span class="tag">Мәтін белгіленді: Ctrl+C (⌘+C) басып көшіріңіз.</span></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -351,8 +358,7 @@ clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',chart:'<path d="m
 const svg=(k,w=21)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 const PAGES=[['home','Басты бет','home'],['assistant','AI көмекші','ai'],['grammar','Грамматика','gram'],['exercises','Жаттығулар','ex'],['results','Менің нәтижелерім','res'],['tests','Тестілеу','test'],['about','Жоба туралы','about'],['profile','Жеке кабинет','prof']];
 const SUBS={admin:'Пайдаланушылар, контент және хабарландырулар.',assistant:'Мәтінді енгізіңіз: AI талдайды, қатені түсіндіреді, сіз түзетіп қайта тексересіз.',grammar:'Тақырыпты таңдаңыз: түсіндірме, ереже, мысал және жаттығу.',exercises:'Жауап бергеннен кейін бірден кері байланыс аласыз.',results:'Оқу динамикасы мен тақырыптарды меңгеру деңгейі.',tests:'Жүйені кемінде 10 жағдаймен тексеру: күтілетін және нақты нәтиже.',about:'Жоба паспорты, жұмыс сызбасы, шектеулер және қауіпсіздік.',profile:'Жеке деректер, мақсат және AI баптаулары.'};
-let IS_ADMIN=false;
-const buildNav=()=>{$('#nav').innerHTML=[...PAGES.filter(p=>p[0]!='profile'),...(IS_ADMIN?[['admin','Организатор','admin']]:[])].map(([id,t,i])=>`<a href="#${id}" data-p="${id}" aria-label="${t}">${svg(i)}<span class="tip">${t}</span></a>`).join('')};buildNav();
+const buildNav=()=>{$('#nav').innerHTML=PAGES.filter(p=>p[0]!='profile').map(([id,t,i])=>`<a href="#${id}" data-p="${id}" aria-label="${t}">${svg(i)}<span class="tip">${t}</span></a>`).join('')};buildNav();
 
 /* ---------- grammar content ---------- */
 const COL=['#CDEE5A','#F2894B','#111214','#DCD3FB','#FDE8DA'];
@@ -418,8 +424,7 @@ const save=()=>{if(!sb){ls.set('akt-state',S);return}clearTimeout(saveT);saveT=s
 async function cloudSave(){if(!USER)return;const {error}=await sb.from('user_state').upsert({user_id:USER.id,data:S,email:USER.email,name:S.name,updated_at:new Date().toISOString()});if(error)toast('Сақтау қатесі: '+error.message)}
 async function loadUser(u){USER=u;const {data,error}=await sb.from('user_state').select('data').eq('user_id',u.id).maybeSingle();
  if(error){toast('Деректерді жүктеу қатесі: '+error.message)}
- S=data&&data.data&&Object.keys(data.data).length?data.data:blank((u.user_metadata||{}).name);fix();if(!data)cloudSave();
- const r=await sb.rpc('is_admin');IS_ADMIN=r.data===true;buildNav()}
+ S=data&&data.data&&Object.keys(data.data).length?data.data:blank((u.user_metadata||{}).name);fix();if(!data)cloudSave()}
 const tot=()=>Object.values(S.topics).reduce((a,[d,c])=>[a[0]+d,a[1]+c],[0,0]);
 const learned=()=>Object.values(S.topics).filter(([d,c])=>d>=3&&c/d>=.7).length;
 const week=()=>{const r=[];for(let i=6;i>=0;i--){const d=dago(i),k=iso(d),v=S.days[k]||0;r.push({k,l:DS[(d.getDay()+6)%7],v,ok:S.ok[k]||0,today:i==0})}return r};
@@ -669,13 +674,16 @@ Vw.profile.after=()=>{$('#pf').onsubmit=e=>{e.preventDefault();S.name=$('#pn').v
  const pwf=$('#pwf');if(pwf)pwf.onsubmit=async e=>{e.preventDefault();const v=$('#pw').value;if(v.length<6){$('#pws').textContent='Құпия сөз кемінде 6 таңбадан тұруы керек.';return}const {error}=await sb.auth.updateUser({password:v});$('#pws').textContent=error?'Қате: '+error.message:'Құпия сөз өзгертілді ✓';if(!error)$('#pw').value=''}};
 
 /* ---------- organizer (admin) cabinet ---------- */
-const ADM={tab:'ov',users:null,admins:[],sel:null,tf:'all',err:''};
+const ADM={tab:'ov',users:null,sel:null,tf:'all',err:''};
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+let ATOK=ss.get('akt-adm');
+async function arpc(fn,args){const {data,error}=await sb.rpc(fn,{tok:ATOK,...args});
+ if(error){if(/no_session/.test(error.message)){ATOK=null;ss.set('akt-adm',null);ADM.users=null;admRender();throw new Error('Сессия аяқталды. PIN кодты қайта енгізіңіз.')}throw error}return data}
 const uStats=d=>{const tp=(d&&d.topics)||{};const [a,c]=Object.values(tp).reduce((x,[p,q])=>[x[0]+p,x[1]+q],[0,0]);const days=Object.keys((d&&d.days)||{}).sort();return {a,c,p:a?Math.round(c/a*100):0,last:days[days.length-1]||'',h:((d&&d.hist)||[]).length,w:Object.keys((d&&d.vocab)||{}).length}};
-async function admLoad(){const [u,a]=await Promise.all([sb.from('user_state').select('user_id,email,name,data,updated_at').order('updated_at',{ascending:false}),sb.from('admins').select('user_id')]);
- if(u.error){ADM.err=u.error.message;ADM.users=[];return}ADM.users=u.data||[];ADM.admins=(a.data||[]).map(x=>x.user_id)}
+async function admLoad(){try{ADM.users=await arpc('admin_users')||[];ADM.err=''}catch(e){ADM.err=e.message;ADM.users=[]}}
 const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const OPT_T=['pos','mem','choice'];
-Vw.admin=()=>{if(!IS_ADMIN)return '<div class="card">Бұл бөлімге тек организатор кіре алады.</div>';
+Vw.admin=()=>{
  const tabs=[['ov','Шолу'],['users','Пайдаланушылар'],['topics','Грамматика тақырыптары'],['ex','Жаттығулар'],['ann','Хабарландыру']];
  return `<div class="tabs" id="admt">${tabs.map(([k,l])=>`<button data-t="${k}" class="${ADM.tab==k?'on':''}">${l}</button>`).join('')}</div><div id="admp">${admPane()}</div>`};
 function admPane(){
@@ -689,16 +697,16 @@ function admPane(){
   const K=[['Пайдаланушы',U.length,'#CDEE5A','#e4f69e'],['Осы аптада белсенді',act,'#F2894B','#f8c3a1'],['Орындалған тапсырма',tot[0],'#DCD3FB','#ece6fd'],['Орташа дұрыс жауап',(tot[0]?Math.round(tot[1]/tot[0]*100):0)+'%','#FDE8DA','#fbd3b8']];
   return `<div class="kpis">${K.map((k,i)=>`<div class="card wid in" style="--i:${i};min-height:140px">${BLOB(k[2],k[3])}<div class="big">${k[1]}</div><div class="lab">${k[0]}</div></div>`).join('')}</div>
   <div class="grid2"><section class="peachc in"><div class="hd"><span class="sq">${svg('test',22)}</span><h3>Оқушыларға қиын<br>тақырыптар</h3></div>${L.slice(0,6).map(x=>`<div class="hb"><b style="font-weight:500">${esc(x.n)}</b><div><i style="width:${x.p}%"></i></div><span>${x.p}%</span></div>`).join('')||'<p class="tag">Әзірге дерек жоқ.</p>'}</section>
-  <section class="card in"><h3>Жалпы мәлімет</h3><p style="margin:0;font-size:14px">AI талдаулары: <b>${tot[2]}</b><br>Грамматика тақырыбы: <b>${T.length}</b><br>Жаттығу: <b>${EX.length}</b><br>Организаторлар: <b>${ADM.admins.length}</b></p><div class="bar"><button class="btn ghost sm" data-go="users">Пайдаланушыларды көру</button><button class="btn ghost sm" data-go="topics">Контентті өзгерту</button></div></section></div>`}
+  <section class="card in"><h3>Жалпы мәлімет</h3><p style="margin:0;font-size:14px">AI талдаулары: <b>${tot[2]}</b><br>Грамматика тақырыбы: <b>${T.length}</b><br>Жаттығу: <b>${EX.length}</b><br>Пайдаланушылар: <b>${U.length}</b></p><div class="bar"><button class="btn ghost sm" data-go="users">Пайдаланушыларды көру</button><button class="btn ghost sm" data-go="topics">Контентті өзгерту</button></div></section></div>`}
  // users
  const sel=ADM.sel&&U.find(u=>u.user_id==ADM.sel);
  return `<section class="card notes in"><div class="trow h" style="grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr)"><span>Аты</span><span class="hm">Email</span><span>Тапсырма</span><span class="hm">Дұрыс</span><span class="hm">Соңғы белсенділік</span></div>
- ${U.map(u=>`<button class="trow" data-u="${esc(u.user_id)}" style="grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr)${ADM.sel==u.user_id?';background:var(--limes)':''}"><span class="tx"><span class="chk" style="background:${ADM.admins.includes(u.user_id)?'var(--or)':'var(--ink)'}">${esc((u.name||u.email||'?')[0])}</span><span>${esc(u.name||'—')}${ADM.admins.includes(u.user_id)?' · организатор':''}</span></span><span class="hm" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email||'')}</span><span>${u.s.a}</span><span class="hm">${u.s.p}%</span><span class="hm nowrap">${u.s.last?fmtD(u.s.last):'—'}</span></button>`).join('')||'<p class="tag">Пайдаланушы жоқ.</p>'}</section>
+ ${U.map(u=>`<button class="trow" data-u="${esc(u.user_id)}" style="grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr)${ADM.sel==u.user_id?';background:var(--limes)':''}"><span class="tx"><span class="chk" style="background:var(--ink)">${esc((u.name||u.email||'?')[0])}</span><span>${esc(u.name||'—')}</span></span><span class="hm" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email||'')}</span><span>${u.s.a}</span><span class="hm">${u.s.p}%</span><span class="hm nowrap">${u.s.last?fmtD(u.s.last):'—'}</span></button>`).join('')||'<p class="tag">Пайдаланушы жоқ.</p>'}</section>
  ${sel?admUser(sel):''}`}
-function admUser(u){const d=u.data||{},tp=d.topics||{},me=u.user_id==USER.id,adm=ADM.admins.includes(u.user_id);
+function admUser(u){const d=u.data||{},tp=d.topics||{};
  return `<section class="card in" style="margin-top:18px" id="ud"><div class="bhead"><h3>${esc(u.name||u.email)}</h3><span class="tag">${esc(u.email||'')}</span></div>
  <div class="grid2"><div><div class="fld"><span>Аты</span><input class="inp" id="un" value="${esc(d.name||u.name||'')}" maxlength="40"></div><div class="fld"><span>Күнделікті мақсат</span><input class="inp" id="ug" type="number" min="1" max="100" value="${+d.goal||10}"></div>
-  <div class="bar"><button class="btn" id="us">Сақтау</button><button class="btn ghost" id="ur">Прогресті нөлдеу</button>${me?'':`<button class="btn ghost" id="ua">${adm?'Организатор рөлін алу':'Организатор ету'}</button>`}${me?'':'<button class="btn ghost" id="ux" style="color:#b8483a">Деректерін жою</button>'}</div><span class="tag" id="um"></span></div>
+  <div class="bar"><button class="btn" id="us">Сақтау</button><button class="btn ghost" id="ur">Прогресті нөлдеу</button><button class="btn ghost" id="ux" style="color:#b8483a">Деректерін жою</button></div><span class="tag" id="um"></span></div>
  <div><h3>Тақырыптар бойынша</h3>${Object.entries(tp).map(([k,[a,c]])=>`<div class="hb"><b style="font-weight:500">${esc(TN[k]||k)}</b><div style="background:#f1f1ee"><i style="width:${a?Math.round(c/a*100):0}%"></i></div><span>${c}/${a}</span></div>`).join('')||'<p class="tag">Әлі жаттығу орындамаған.</p>'}
  <p class="tag">AI талдаулары: ${(d.hist||[]).length} · Сөздік қор: ${Object.keys(d.vocab||{}).length} сөз</p></div></div></section>`}
 function admTopics(){return `<div class="bar" style="margin:0 0 14px"><button class="btn lime" id="tadd">+ Тақырып қосу</button><button class="btn" id="tsave">Барлығын сақтау</button><button class="btn ghost" id="treset">Бастапқы контентке қайтару</button><span class="tag" id="tm"></span></div>
@@ -720,35 +728,52 @@ function readEx(){return $$('[data-xi]').map(c=>{const i=+c.dataset.xi,g=f=>{con
  if(OPT_T.includes(t)){o.o=v;o.a=Math.max(0,Math.min(v.length-1,(+g('a')||1)-1))}else if(t=='match')o.p=v.map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length==2&&p[0]&&p[1]);else o.a=v;return {i,o}})}
 function syncEx(){readEx().forEach(({i,o})=>EX[i]=o)}
 const exValid=e=>e.q&&(OPT_T.includes(e.t)?e.o&&e.o.length>1:e.t=='match'?e.p&&e.p.length>1:e.a&&e.a.length);
-Vw.admin.after=()=>{if(!IS_ADMIN)return;$('#admt').onclick=e=>{const b=e.target.closest('button');if(!b)return;ADM.tab=b.dataset.t;render(true)};
- if(!ADM.users&&(ADM.tab=='ov'||ADM.tab=='users')){admLoad().then(()=>{if(location.hash=='#admin')render(true)});return}
- $$('[data-go]').forEach(b=>b.onclick=()=>{ADM.tab=b.dataset.go;render(true)});
+Vw.admin.after=()=>{$('#admt').onclick=e=>{const b=e.target.closest('button');if(!b)return;ADM.tab=b.dataset.t;admRender()};
+ if(!ADM.users&&(ADM.tab=='ov'||ADM.tab=='users')){admLoad().then(()=>{if(location.hash=='#admin')admRender()});return}
+ $$('[data-go]').forEach(b=>b.onclick=()=>{ADM.tab=b.dataset.go;admRender()});
  const msg=(id,t)=>{const m=$(id);if(m)m.textContent=t};
- if(ADM.tab=='users'){$$('[data-u]').forEach(b=>b.onclick=()=>{ADM.sel=ADM.sel==b.dataset.u?null:b.dataset.u;render(true);const d=$('#ud');if(d)d.scrollIntoView({behavior:'smooth',block:'nearest'})});
+ if(ADM.tab=='users'){$$('[data-u]').forEach(b=>b.onclick=()=>{ADM.sel=ADM.sel==b.dataset.u?null:b.dataset.u;admRender();const d=$('#ud');if(d)d.scrollIntoView({behavior:'smooth',block:'nearest'})});
   const u=ADM.sel&&ADM.users.find(x=>x.user_id==ADM.sel);if(!u)return;
-  const upd=async(data,ok)=>{const {error}=await sb.from('user_state').update({data,name:data.name,updated_at:new Date().toISOString()}).eq('user_id',u.user_id);if(error)return msg('#um','Қате: '+error.message);u.data=data;u.name=data.name;if(u.user_id==USER.id){S=data;fix()}render(true);msg('#um',ok)};
+  const upd=async(data,ok)=>{try{await arpc('admin_update_user',{uid:u.user_id,d:data})}catch(e){return msg('#um','Қате: '+e.message)}u.data=data;u.name=data.name;if(USER&&u.user_id==USER.id){S=data;fix()}admRender();msg('#um',ok)};
   $('#us').onclick=()=>upd({...u.data,name:$('#un').value.trim()||'Оқушы',goal:Math.max(1,Math.min(100,+$('#ug').value||10))},'Сақталды ✓');
   $('#ur').onclick=function(){if(this.dataset.c){upd({...u.data,days:{},ok:{},topics:{}},'Прогресс нөлденді ✓')}else{this.dataset.c=1;this.textContent='Растау: нөлдеу'}};
-  const ua=$('#ua');if(ua)ua.onclick=async()=>{const adm=ADM.admins.includes(u.user_id);const r=adm?await sb.from('admins').delete().eq('user_id',u.user_id):await sb.from('admins').insert({user_id:u.user_id});if(r.error)return msg('#um','Қате: '+r.error.message);ADM.admins=adm?ADM.admins.filter(x=>x!=u.user_id):[...ADM.admins,u.user_id];render(true);msg('#um',adm?'Организатор рөлі алынды ✓':'Организатор болды ✓')};
-  const ux=$('#ux');if(ux)ux.onclick=async function(){if(!this.dataset.c){this.dataset.c=1;this.textContent='Растау: деректерін біржола жою';return}const {error}=await sb.from('user_state').delete().eq('user_id',u.user_id);if(error)return msg('#um','Қате: '+error.message);ADM.users=ADM.users.filter(x=>x.user_id!=u.user_id);ADM.sel=null;render(true);toast('Пайдаланушы деректері жойылды')}}
+  const ux=$('#ux');if(ux)ux.onclick=async function(){if(!this.dataset.c){this.dataset.c=1;this.textContent='Растау: деректерін біржола жою';return}try{await arpc('admin_delete_user',{uid:u.user_id})}catch(e){return msg('#um','Қате: '+e.message)}ADM.users=ADM.users.filter(x=>x.user_id!=u.user_id);ADM.sel=null;admRender();toast('Пайдаланушы деректері жойылды')}}
  if(ADM.tab=='topics'){
-  $('#tadd').onclick=()=>{T.splice(0,T.length,...readTopics());T.push({id:'t'+Date.now().toString(36),n:'Жаңа тақырып',q:'',d:'',r:[],e:[]});T.forEach((t,i)=>t.c=COL[i%COL.length]);render(true);scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};
-  $$('[data-tdel]').forEach(b=>b.onclick=function(){if(!this.dataset.c){this.dataset.c=1;this.textContent='Растау: жою';return}const cur=readTopics();cur.splice(+b.dataset.tdel,1);T.splice(0,T.length,...cur);T.forEach((t,i)=>t.c=COL[i%COL.length]);render(true);msg('#tm','Жойылды. Сақтау үшін «Барлығын сақтау» басыңыз.')});
+  $('#tadd').onclick=()=>{T.splice(0,T.length,...readTopics());T.push({id:'t'+Date.now().toString(36),n:'Жаңа тақырып',q:'',d:'',r:[],e:[]});T.forEach((t,i)=>t.c=COL[i%COL.length]);admRender();scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};
+  $$('[data-tdel]').forEach(b=>b.onclick=function(){if(!this.dataset.c){this.dataset.c=1;this.textContent='Растау: жою';return}const cur=readTopics();cur.splice(+b.dataset.tdel,1);T.splice(0,T.length,...cur);T.forEach((t,i)=>t.c=COL[i%COL.length]);admRender();msg('#tm','Жойылды. Сақтау үшін «Барлығын сақтау» басыңыз.')});
   $('#tsave').onclick=async()=>{const v=readTopics();try{await putContent('topics',v);applyContent([{key:'topics',value:v}]);msg('#tm','Сақталды ✓ Барлық оқушыға көрінеді.')}catch(e){msg('#tm','Қате: '+e.message)}};
-  $('#treset').onclick=async function(){if(!this.dataset.c){this.dataset.c=1;this.textContent='Растау: бастапқы контентке қайтару';return}const {error}=await sb.from('site_content').delete().eq('key','topics');if(error)return msg('#tm','Қате: '+error.message);location.reload()}}
- if(ADM.tab=='ex'){$('#xf').value=ADM.tf;$('#xf').onchange=e=>{syncEx();ADM.tf=e.target.value;render(true)};
-  $$('[data-xi] [data-f="t"]').forEach(s=>s.onchange=()=>{syncEx();render(true)});
-  $('#xadd').onclick=()=>{syncEx();EX.push({id:'x'+Date.now().toString(36),t:'choice',tp:ADM.tf=='all'?T[0].id:ADM.tf,q:'',o:['',''],a:0,x:''});render(true);scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};
-  $$('[data-xdel]').forEach(b=>b.onclick=function(){if(!this.dataset.c){this.dataset.c=1;this.textContent='Растау: жою';return}syncEx();EX.splice(+b.dataset.xdel,1);render(true);msg('#xm','Жойылды. Сақтау үшін «Барлығын сақтау» басыңыз.')});
+  $('#treset').onclick=async function(){if(!this.dataset.c){this.dataset.c=1;this.textContent='Растау: бастапқы контентке қайтару';return}try{await arpc('admin_del_content',{k:'topics'})}catch(e){return msg('#tm','Қате: '+e.message)}location.reload()}}
+ if(ADM.tab=='ex'){$('#xf').value=ADM.tf;$('#xf').onchange=e=>{syncEx();ADM.tf=e.target.value;admRender()};
+  $$('[data-xi] [data-f="t"]').forEach(s=>s.onchange=()=>{syncEx();admRender()});
+  $('#xadd').onclick=()=>{syncEx();EX.push({id:'x'+Date.now().toString(36),t:'choice',tp:ADM.tf=='all'?T[0].id:ADM.tf,q:'',o:['',''],a:0,x:''});admRender();scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};
+  $$('[data-xdel]').forEach(b=>b.onclick=function(){if(!this.dataset.c){this.dataset.c=1;this.textContent='Растау: жою';return}syncEx();EX.splice(+b.dataset.xdel,1);admRender();msg('#xm','Жойылды. Сақтау үшін «Барлығын сақтау» басыңыз.')});
   $('#xsave').onclick=async()=>{syncEx();const bad=EX.filter(e=>!exValid(e));if(bad.length)return msg('#xm',`${bad.length} жаттығу толық емес (сұрақ, кемінде 2 нұсқа/жұп немесе жауап керек).`);try{await putContent('exercises',EX);msg('#xm','Сақталды ✓ Барлық оқушыға көрінеді.')}catch(e){msg('#xm','Қате: '+e.message)}};
-  $('#xreset').onclick=async function(){if(!this.dataset.c){this.dataset.c=1;this.textContent='Растау: бастапқы жаттығуларға қайтару';return}const {error}=await sb.from('site_content').delete().eq('key','exercises');if(error)return msg('#xm','Қате: '+error.message);location.reload()}}
+  $('#xreset').onclick=async function(){if(!this.dataset.c){this.dataset.c=1;this.textContent='Растау: бастапқы жаттығуларға қайтару';return}try{await arpc('admin_del_content',{k:'exercises'})}catch(e){return msg('#xm','Қате: '+e.message)}location.reload()}}
  if(ADM.tab=='ann'){$('#anns').onclick=async()=>{const t=$('#annt').value.trim();if(!t)return msg('#annm','Мәтін бос.');try{await putContent('announcement',{text:t,at:Date.now()});ANN={text:t};msg('#annm','Жарияланды ✓')}catch(e){msg('#annm','Қате: '+e.message)}};
-  $('#annc').onclick=async()=>{const {error}=await sb.from('site_content').delete().eq('key','announcement');if(error)return msg('#annm','Қате: '+error.message);ANN=null;$('#annt').value='';msg('#annm','Өшірілді ✓')}}};
+  $('#annc').onclick=async()=>{try{await arpc('admin_del_content',{k:'announcement'})}catch(e){return msg('#annm','Қате: '+e.message)}ANN=null;$('#annt').value='';msg('#annm','Өшірілді ✓')}}};
 
 /* ---------- router, topbar ---------- */
+function admRender(){const x=$('#admx'),v=$('#admv');x.classList.add('show');document.body.style.overflow='hidden';
+ $('#admo').style.display=ATOK?'':'none';
+ if(!sb){v.innerHTML='<div class="card">Организатор кабинеті тек сайттың онлайн нұсқасында жұмыс істейді.</div>';return}
+ if(!ATOK){v.innerHTML=`<section class="aform pinf"><span class="lg2">${svg('admin',30)}</span><h2>Организатор кабинеті</h2><p class="tag" style="margin:0 0 18px;font-size:14px">Кіру үшін PIN кодты енгізіңіз.</p>
+  <div class="amsg" id="pinm" role="status"></div><form id="pinform" novalidate><div class="fld"><span>PIN код</span><input class="inp" id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••••"></div>
+  <button class="btn" id="pinb" style="width:100%">Кіру</button></form><button class="linkb" id="pinx">← Сайтқа оралу</button></section>`;
+  const pm=(t)=>{const m=$('#pinm');m.textContent=t;m.className='amsg err'};$('#pin').focus();
+  $('#pinx').onclick=admClose;
+  $('#pinform').onsubmit=async e=>{e.preventDefault();const p=$('#pin').value.trim();if(!p)return pm('PIN кодты жазыңыз.');const b=$('#pinb');b.disabled=true;
+   try{const {data,error}=await sb.rpc('admin_login',{pin:p});
+    if(error)pm(/locked/.test(error.message)?'Тым көп қате әрекет. 15 минуттан кейін қайталаңыз.':'Қате: '+error.message);
+    else if(!data){pm('PIN код қате.');$('#pin').value='';$('#pin').focus()}
+    else{ATOK=data;ss.set('akt-adm',data);ADM.users=null;ADM.tab='ov';admRender()}}catch(er){pm('Байланыс қатесі. Қайталаңыз.')}b.disabled=false};return}
+ v.innerHTML=Vw.admin();v.querySelectorAll('.in').forEach(x=>x.classList.remove('in'));Vw.admin.after()}
+function admClose(){$('#admx').classList.remove('show');document.body.style.overflow='';if(location.hash=='#admin')location.hash=USER||!sb?'home':''}
+async function admOut(){try{if(ATOK)await sb.rpc('admin_logout',{tok:ATOK})}catch(e){}ATOK=null;ss.set('akt-adm',null);ADM.users=null;admClose()}
 function render(soft){let h=(location.hash||'#home').slice(1),view=h,arg;
+ if(h=='admin'){admRender();return}$('#admx').classList.remove('show');document.body.style.overflow='';
+ if(sb&&!USER)return;
  if(h.startsWith('grammar-')){view='topic';arg=h.slice(8)}
- if(!Vw[view])view='home';
+ if(!Vw[view]||view=='admin')view='home';
  const pg=view=='topic'?'grammar':view;$('.top').dataset.v=view;
  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p==pg));
  $('#ttl').textContent=view=='home'?`Сәлем, ${S.name||'оқушы'}!`:view=='topic'?(T.find(t=>t.id==arg)||{n:'Грамматика'}).n:(PAGES.find(p=>p[0]==pg)||['','Организатор'])[1];
@@ -780,7 +805,7 @@ function applyContent(rows){for(const r of rows||[]){
  if(r.key=='exercises'&&Array.isArray(r.value))EX.splice(0,EX.length,...r.value);
  if(r.key=='announcement')ANN=r.value&&r.value.text?r.value:null}}
 async function loadContent(){if(!sb)return;const {data,error}=await sb.from('site_content').select('key,value');if(!error)applyContent(data)}
-async function putContent(key,value){const {error}=await sb.from('site_content').upsert({key,value,updated_at:new Date().toISOString(),updated_by:USER.id});if(error)throw error}
+async function putContent(key,value){await arpc('admin_put_content',{k:key,v:value})}
 
 /* ---------- auth screen ---------- */
 let aMode='in';
@@ -811,9 +836,10 @@ async function boot(){
  sb.auth.onAuthStateChange((ev,ses)=>{
   if(ev=='PASSWORD_RECOVERY'){setTimeout(()=>{location.hash='profile';toast('Жаңа құпия сөзді «Жеке кабинетте» орнатыңыз')},300)}
   if(ev=='SIGNED_IN'&&ses&&(!USER||USER.id!==ses.user.id))enter(ses.user);
-  if(ev=='SIGNED_OUT'){USER=null;IS_ADMIN=false;buildNav();S=blank();$('#auth').classList.add('show');setAMode('in')}});
+  if(ev=='SIGNED_OUT'){USER=null;S=blank();$('#auth').classList.add('show');setAMode('in')}});
  const {data}=await sb.auth.getSession();$('#boot').remove();
- if(data.session){if(!USER)await enter(data.session.user)}else{$('#auth').classList.add('show');setAMode('in')}}
+ if(data.session){if(!USER)await enter(data.session.user)}else{$('#auth').classList.add('show');setAMode('in')}
+ if(location.hash=='#admin')admRender()}
 boot();
 }
 </script>
