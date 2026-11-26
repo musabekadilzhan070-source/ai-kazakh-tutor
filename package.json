@@ -1,0 +1,7 @@
+{
+  "name": "ai-kazakh-tutor",
+  "private": true,
+  "description": "AI Kazakh Tutor — қазақ тілі грамматикасын үйренуге арналған AI платформа",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

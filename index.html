@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Kazakh Tutor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
+<style>
+/*
+VOICE: calm, friendly, professional SaaS dashboard for language learners.
+IDEA: a learner's desk planner: soft rounded widgets, one black tool rail, lime and orange markers.
+PICTURE: the activity board (stacked blocks plus accuracy wave) and blob-marked stat widgets.
+COLOUR and TYPE: light grey ground, white cards, black, lime #CDEE5A, orange #F2894B, peach and lavender; Montserrat.
+LAYOUT: rail | topbar; four widgets; activity board + lime mastery card; recent analyses + vocabulary card.
+*/
+:root{color-scheme:light;--bg:#E9E9E6;--win:#F4F4F2;--card:#fff;--ink:#111214;--mute:#85878c;--line:#e6e6e2;--lime:#CDEE5A;--limes:#EEF8C8;--or:#F2894B;--peach:#FDE8DA;--lav:#DCD3FB;--blk:#111214;--ok:#2f9e61;--okbg:#e9f7ee;--bad:#d9604f;--badbg:#fdeeec;--r:30px;--sh:0 1px 2px rgba(17,18,20,.04),0 10px 30px rgba(17,18,20,.05);--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Montserrat,"Segoe UI",Arial,sans-serif;overflow-x:clip;min-height:100vh}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;background:var(--lime);opacity:.55;filter:blur(2px)}
+body::before{width:260px;height:340px;left:-150px;top:8%}
+body::after{width:260px;height:260px;right:-130px;top:-110px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
+.app{max-width:1480px;margin:0 auto;padding:clamp(10px,2.2vw,34px)}
+.win{background:var(--win);border-radius:44px;border:1px solid #fff;box-shadow:0 30px 80px rgba(20,20,20,.07);display:flex;gap:clamp(16px,2.4vw,40px);padding:22px clamp(16px,2.6vw,40px) 22px 22px;min-height:calc(100vh - 68px)}
+/* rail */
+.rail{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:16px;position:sticky;top:22px;height:calc(100vh - 112px);max-height:860px}
+.logo{width:72px;height:72px;border-radius:50%;background:var(--blk);display:grid;place-items:center;flex:none;transition:transform .3s var(--ease)}
+.logo:hover{transform:rotate(-8deg) scale(1.04)}
+.navw{flex:1;width:72px;background:var(--blk);border-radius:40px;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px}
+.nav{display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}
+.nav a,.navw .bt{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:#cfd0d2;text-decoration:none;position:relative;transition:background .2s,color .2s,transform .2s var(--ease)}
+.nav a:hover,.navw .bt:hover{background:#26272a;color:#fff;transform:scale(1.06)}
+.nav a.on{background:#fff;color:var(--ink);box-shadow:0 0 0 5px var(--blk),0 0 0 7px var(--lime)}
+.nav svg,.ic svg{width:21px;height:21px}
+.tip{position:absolute;left:62px;top:50%;transform:translate(-4px,-50%);background:var(--blk);color:#fff;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:12px;white-space:nowrap;opacity:0;pointer-events:none;transition:.18s;z-index:30}
+.nav a:hover .tip,.nav a:focus-visible .tip{opacity:1;transform:translate(0,-50%)}
+.navw .sp{flex:1}
+.navw .me{width:50px;height:50px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-weight:700;text-decoration:none;transition:transform .2s}
+.navw .me:hover{transform:scale(1.06)}
+.main{flex:1;padding-top:6px;padding-bottom:20px}
+/* topbar */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px;position:relative;z-index:10}
+.hello{margin-right:auto}
+.hello h1{margin:0;font-size:clamp(22px,2.3vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.hello p{margin:4px 0 0;color:#4a4c51;font-size:15px}
+.pillg{display:flex;align-items:center;gap:4px;background:#fff;border-radius:99px;padding:5px;box-shadow:var(--sh)}
+.pillg a{display:flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:99px;text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;white-space:nowrap;transition:background .2s}
+.pillg a:hover{background:#f1f1ee}
+.pillg a.soft{background:#f1f1ee;font-weight:500}.pillg a.soft:hover{background:var(--limes)}
+.srch{position:relative}
+.srch input{width:200px;height:48px;border-radius:99px;border:0;background:#fff;padding:0 18px 0 44px;font-size:15px;box-shadow:var(--sh)}
+.srch svg{position:absolute;left:16px;top:14px;width:20px;height:20px;color:#55575c}
+.circ{width:48px;height:48px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;box-shadow:var(--sh);position:relative;transition:transform .2s var(--ease)}
+.circ:hover{transform:translateY(-2px)}
+.circ .dot{position:absolute;top:10px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--or);border:2px solid #fff}
+.time{height:48px;border-radius:99px;background:#fff;box-shadow:var(--sh);padding:0 20px;display:flex;align-items:center;font-weight:700;font-size:14px;white-space:nowrap}
+.top:not([data-v=home]) .date{display:none}.date{font-size:12px;color:var(--mute);line-height:1.3;white-space:nowrap}
+.date b{display:block;color:var(--ink);font-size:13.5px}
+.pop{position:absolute;right:0;top:58px;width:min(360px,88vw);background:#fff;border-radius:24px;box-shadow:0 24px 60px rgba(20,20,20,.16);padding:12px;display:none}
+.pop.show{display:block;animation:pop .2s var(--ease)}
+.pop .it{display:block;padding:10px 12px;border-radius:14px;text-decoration:none;color:var(--ink);font-size:14px}
+.pop .it:hover{background:#f4f4f2}.pop .it small{display:block;color:var(--mute);font-size:12.5px}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}}
+/* cards */
+.card{background:var(--card);border-radius:var(--r);padding:24px 26px;box-shadow:var(--sh);position:relative}
+.card h3{margin:0 0 14px;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.lift{transition:transform .25s var(--ease),box-shadow .25s}
+.lift:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(0,0,0,.04),0 18px 40px rgba(17,18,20,.09)}
+.in{animation:up .5s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.view{animation:fade .35s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);gap:22px}
+.wid{min-height:200px;border-radius:40px;padding:26px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:inherit}
+.wid .blob{position:absolute;right:-22px;top:-26px;width:62%;pointer-events:none}
+.badge{position:absolute;left:16px;top:16px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;z-index:2}
+.badge svg{width:19px;height:19px}
+.wid .big{position:relative;font-size:clamp(28px,2.6vw,38px);font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.wid .big small{font-size:.62em;font-weight:500}
+.wid .lab{position:relative;font-size:14.5px;color:#2d2f33;margin-top:4px;font-weight:500}
+.dashed{border:2px dashed #b9bab6;background:transparent;box-shadow:none;align-items:center;justify-content:center;text-align:center;gap:10px}
+.dashed:hover{background:#fff}
+.ring{width:64px;height:64px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font-weight:700;font-size:15px;transition:transform .25s var(--ease)}
+.dashed:hover .ring{transform:scale(1.08) rotate(8deg)}
+.hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--blk);color:#fff;font-size:11px;padding:6px 11px;border-radius:10px;white-space:nowrap}
+.promo{background:var(--or);color:#fff;transform:rotate(-3.5deg);border-radius:40px}
+.promo:hover{transform:rotate(-1.5deg) translateY(-4px)}
+.promo h4{margin:0;font-size:clamp(22px,2vw,27px);font-weight:600;line-height:1.15;letter-spacing:-.02em;position:relative}
+.promo p{margin:6px 0 14px;font-size:14px;opacity:.95;position:relative}
+.promo .chips{display:flex;gap:0;position:relative}
+.promo .chips span{background:#fff;color:var(--ink);border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}.promo .chips{flex-wrap:wrap;row-gap:6px}
+.promo .chips span+span{margin-left:-4px;border-left:2px solid var(--or)}
+.promo .arr{position:absolute;right:18px;top:18px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.topo{position:absolute;inset:0;opacity:.3;pointer-events:none}
+.row2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.15fr);gap:22px;margin-top:22px}
+.board{border-radius:40px;padding:26px 30px}
+.bhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.bhead h3{margin:0}
+.tog2{margin-left:auto;display:flex;background:#f4f4f2;border-radius:99px;padding:4px}
+.tog2 button{border:0;background:none;border-radius:99px;padding:7px 14px;font-size:12.5px;font-weight:600;color:#55575c;min-height:34px}
+.tog2 button.on{background:var(--or);color:#fff}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;color:var(--mute);font-size:14px;margin:12px 0 10px}
+.cols7{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:230px;align-items:end}
+.col{display:flex;flex-direction:column-reverse;align-items:center;gap:6px}
+.blk{width:min(46px,78%);height:34px;border-radius:12px;border:1.5px solid #222;background:#fff;transform-origin:bottom;animation:grow .5s var(--ease) both}
+.blk.top{background:var(--blk);color:#fff;font-weight:600;font-size:14px;display:grid;place-items:center;border-color:var(--blk)}
+.col.today .blk.top{background:var(--or);border-color:var(--or)}
+@keyframes grow{from{transform:scaleY(0);opacity:0}}
+.wave{position:absolute;inset:0 0 0 0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wave path{fill:none;stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:draw .9s .35s var(--ease) both}
+@keyframes draw{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:.9;clip-path:inset(0 0 0 0)}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:#4a4c51;margin-top:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:5px;vertical-align:-2px;margin-right:6px}
+.limec,.peachc{display:flex;flex-direction:column}.limec .more,.peachc .more{margin-top:auto;padding-top:14px}.limec{background:var(--lime);border-radius:40px;padding:24px}
+.limec .hd{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.limec .hd h3{margin:0;font-size:20px;line-height:1.15;font-weight:600}
+.sq{width:48px;height:48px;border-radius:15px;background:var(--blk);color:#fff;display:grid;place-items:center;flex:none;position:relative;overflow:hidden}
+.sq svg{width:22px;height:22px;position:relative}
+.sq::after{content:"";position:absolute;right:-10px;bottom:-12px;width:30px;height:30px;border-radius:50%;background:var(--lime)}
+.pbar{display:block;position:relative;height:46px;border-radius:99px;background:rgba(255,255,255,.55);border:2px solid #fff;overflow:hidden;margin-bottom:10px;text-decoration:none;color:var(--ink)}
+.pbar i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:99px;transition:width .9s var(--ease)}
+.pbar.hl i{background:#b8e23a}
+.pbar span{position:relative;display:flex;justify-content:space-between;align-items:center;height:100%;padding:0 18px;font-size:14.5px;font-weight:500}
+.pbar b{font-size:13px}
+.more{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:500;margin-top:14px}
+.more i{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;transition:transform .2s}
+.more:hover i{transform:translateX(4px)}
+.row3{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.15fr);gap:22px;margin-top:22px}
+.notes{border-radius:40px;padding:22px 26px}
+.nh{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.nh .bx{flex:1;display:flex;align-items:center;gap:10px;height:52px;border:1.5px solid var(--line);border-radius:99px;padding:0 8px 0 18px;font-size:17px;font-weight:600}
+.nh .bx a{margin-left:auto}
+.trow{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:12px;align-items:center;padding:13px 10px;border-radius:16px;font-size:14px;text-decoration:none;color:inherit;width:100%;border:0;background:none;text-align:left}
+.trow.h{color:var(--mute);font-size:13px;padding-block:8px}
+button.trow:hover{background:#f6f6f3}
+.trow .tx{display:flex;align-items:center;gap:10px;font-weight:600;overflow:hidden}
+.trow .tx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chk{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;color:#fff;font-weight:700}
+.nowrap{white-space:nowrap}
+.peachc{background:var(--peach);border-radius:40px;padding:24px}
+.peachc .hd{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.peachc .hd h3{margin:0;font-size:20px;line-height:1.15;font-weight:600}
+.peachc .sq::after{background:var(--or)}
+.vbars{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:10px}
+.vbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.vbars i{width:100%;border-radius:999px 999px 10px 10px;background:#fff;border:2px solid var(--or);transform-origin:bottom;animation:grow .6s var(--ease) both;min-height:8px}
+.vbars div:last-child i{background:var(--or)}
+.vbars small{font-size:11px;color:#8a6a55}
+.vnum{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.vnum small{font-size:13px;font-weight:500;color:#8a6a55;letter-spacing:0;margin-left:6px}
+/* common */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;padding:0 20px;border-radius:99px;border:0;background:var(--blk);color:#fff;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap;transition:transform .2s var(--ease),background .2s,box-shadow .2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px rgba(17,18,20,.15)}
+.btn:active:not(:disabled){transform:translateY(0) scale(.98)}
+.btn.lime{background:var(--lime);color:var(--ink)}
+.btn.or{background:var(--or)}
+.btn.ghost{background:#f1f1ee;color:var(--ink)}
+.btn.sm{height:38px;padding:0 14px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.sub{color:var(--mute);margin:-14px 0 22px;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--limes);color:#4d6410}
+.pill.o{background:var(--peach);color:#a24d1a}.pill.v{background:#efeafd;color:#5a46c8}.pill.k{background:var(--blk);color:#fff}.pill.g{background:var(--okbg);color:var(--ok)}.pill.r{background:var(--badbg);color:#b8483a}.pill.n{background:#f1f1ee;color:#55575c}
+.tag{font-size:12px;color:var(--mute)}
+.note{font-size:12.5px;color:var(--mute);margin-top:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.asg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:22px;align-items:start}
+.tabs{display:flex;gap:4px;background:#fff;border-radius:99px;padding:5px;width:max-content;max-width:100%;overflow-x:auto;margin-bottom:18px;box-shadow:var(--sh)}
+.tabs button{border:0;background:none;border-radius:99px;padding:10px 18px;font-weight:600;font-size:13.5px;color:#55575c;white-space:nowrap;min-height:40px;transition:background .2s}
+.tabs button.on{background:var(--blk);color:#fff}
+textarea,.inp,select{width:100%;border:1.5px solid var(--line);background:#fafaf8;border-radius:20px;padding:14px 16px;font-size:16px;resize:vertical;transition:border-color .2s,background .2s}
+select{min-height:48px;border-radius:16px}
+textarea:focus,.inp:focus,select:focus{outline:none;border-color:var(--ink);background:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.status{display:flex;gap:10px;align-items:flex-start;padding:13px 18px;border-radius:20px;font-size:13.5px;margin-bottom:16px}
+.status.on{background:var(--limes);color:#3d5108}.status.off{background:var(--peach);color:#8a3f12}.status.demo{background:#efeafd;color:#4a3bb5}.status.info{background:#f1f1ee;color:#3e4045}
+.wcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.wc{border:1.5px solid var(--line);border-radius:24px;padding:16px;background:#fff}
+.wc .w{font-size:20px;font-weight:700;margin-bottom:8px}
+.wc p{margin:8px 0 0;font-size:13.5px;color:#4a4c51}
+.wc .alt{margin-top:8px;font-size:12.5px;color:#5a46c8}
+.sec{margin:22px 0 10px;font-size:15px;font-weight:700}
+.err{border-radius:20px;padding:14px 16px;background:var(--badbg);margin:8px 0}
+.err s{color:#b8483a}.err ins{text-decoration:none;color:var(--ok);font-weight:700}
+.okbox{border-radius:20px;padding:14px 16px;background:var(--okbg);color:#1d6e47;margin:8px 0}
+.hist{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto}
+.hist button{border:0;background:#f6f6f3;border-radius:16px;padding:11px 14px;text-align:left;font-size:13.5px;transition:background .2s}
+.hist button:hover{background:var(--limes)}
+.hist small{display:block;color:var(--mute);font-size:12px}
+.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;max-height:460px;overflow-y:auto}
+.msg{max-width:82%;padding:12px 16px;border-radius:22px;white-space:pre-wrap;font-size:14.5px;animation:up .3s var(--ease)}
+.msg.u{align-self:flex-end;background:var(--blk);color:#fff;border-bottom-right-radius:6px}
+.msg.a{align-self:flex-start;background:#f4f4f2;border-bottom-left-radius:6px}
+.out{white-space:pre-wrap;background:#f6f6f3;border-radius:20px;padding:16px;margin-top:14px;font-size:14.5px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:r .8s linear infinite;display:inline-block;flex:none}
+@keyframes r{to{transform:rotate(1turn)}}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.topic{text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:10px;min-height:170px;border-radius:32px;overflow:hidden}
+.topic .ti{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-weight:700;font-size:17px}
+.topic b{font-size:16.5px}.topic small{color:var(--mute);font-size:13px}
+.topic .mini{height:8px;border-radius:9px;background:#f1f1ee;overflow:hidden;margin-top:auto}.topic .mini i{display:block;height:100%;background:var(--ink);border-radius:9px}
+.back{display:inline-flex;align-items:center;gap:6px;background:#fff;border:0;border-radius:99px;padding:8px 16px;margin-bottom:14px;font-weight:600;font-size:13px;box-shadow:var(--sh);text-decoration:none;color:var(--ink)}
+.lesson ul{padding-left:20px;margin:0}.lesson li{margin:7px 0}
+.ex{background:#f6f6f3;border-radius:16px;padding:12px 14px;margin:8px 0;font-size:14.5px}
+.ex b{background:var(--lime);padding:0 4px;border-radius:5px;font-weight:600}
+.q{background:#fff;border-radius:28px;padding:22px;margin-bottom:14px;box-shadow:var(--sh)}
+.q .qt{font-weight:600;margin:10px 0 12px;font-size:15.5px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1.5px solid var(--line);background:#fafaf8;border-radius:99px;padding:10px 18px;min-height:44px;font-weight:500;transition:border-color .2s,transform .15s}
+.opt:hover:not(:disabled){border-color:var(--ink);transform:translateY(-1px)}
+.opt.ok{background:var(--okbg);border-color:#9fd9bb;color:#1d6e47}
+.opt.no{background:var(--badbg);border-color:#f0b9b1;color:#a8402f}
+.fb{margin-top:12px;border-radius:16px;padding:11px 15px;font-size:14px;display:none}
+.fb.ok{display:block;background:var(--okbg);color:#1d6e47;animation:up .3s}.fb.no{display:block;background:var(--badbg);color:#a8402f;animation:up .3s}
+.match{display:grid;gap:8px;max-width:540px}
+.match label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center}
+.fil{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.fil button{border:0;background:#fff;border-radius:99px;padding:9px 15px;font-size:13px;font-weight:500;min-height:40px;box-shadow:var(--sh);transition:background .2s}
+.fil button.on{background:var(--blk);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:22px}
+.hb{display:grid;grid-template-columns:130px minmax(0,1fr) 46px;gap:10px;align-items:center;margin:10px 0;font-size:13.5px}
+.hb div{height:12px;background:rgba(255,255,255,.7);border-radius:8px;overflow:hidden}.hb div i{display:block;height:100%;border-radius:8px;background:var(--ink);transition:width .9s var(--ease)}
+.hb span{text-align:right;font-weight:700}
+.prof{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.prof .me{width:76px;height:76px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font-size:28px;font-weight:700}
+.fld{display:grid;gap:6px;margin-bottom:14px}.fld span{font-size:13px;color:var(--mute);font-weight:500}
+code{background:#f1f1ee;border-radius:6px;padding:2px 6px;font-size:13px;overflow-wrap:anywhere}
+/* tests */
+.tc{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;background:#fff;border-radius:26px;padding:18px 20px;margin-bottom:12px;box-shadow:var(--sh)}
+.tc .no{width:44px;height:44px;border-radius:14px;background:var(--blk);color:#fff;display:grid;place-items:center;font-weight:700}
+.tc .io{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:10px}
+.tc .io div{background:#f6f6f3;border-radius:16px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap}
+.tc .io b{display:block;font-size:11.5px;color:var(--mute);font-weight:600;margin-bottom:3px}
+.grade{display:flex;gap:6px;flex-wrap:wrap}
+.grade button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:600;min-height:36px}
+.grade button.on[data-g=pass]{background:var(--okbg);border-color:#9fd9bb;color:#1d6e47}
+.grade button.on[data-g=part]{background:var(--peach);border-color:#f5c3a1;color:#a24d1a}
+.grade button.on[data-g=fail]{background:var(--badbg);border-color:#f0b9b1;color:#a8402f}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+.flow div{flex:1 1 150px;border-radius:24px;padding:16px;font-size:13.5px}
+.flow b{display:block;font-size:15px;margin-bottom:4px}
+.flow .ar{flex:0 0 auto;display:grid;place-items:center;padding:0;font-size:20px;color:var(--mute)}
+table.log{width:100%;border-collapse:collapse;font-size:13.5px}
+table.log th{text-align:left;color:var(--mute);font-weight:500;padding:8px;font-size:12.5px}
+table.log td{border-top:1px solid var(--line);padding:6px;vertical-align:top}
+table.log input{width:100%;border:1px solid transparent;background:transparent;border-radius:10px;padding:8px;font-size:14px}
+table.log input:focus{border-color:var(--line);background:#fafaf8;outline:none}
+.modal{position:fixed;inset:0;background:rgba(17,18,20,.4);display:none;place-items:center;z-index:50;padding:16px}
+.modal.show{display:grid}
+.modal .card{width:min(640px,100%)}
+@media(max-width:1260px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}.row2,.row3{grid-template-columns:minmax(0,1fr)}.limec,.peachc{display:grid;grid-template-columns:minmax(0,1fr)}.srch input{width:160px}}
+@media(max-width:980px){.date,.time{display:none}.asg,.grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .app{padding:0}.win{border-radius:0;border:0;padding:16px 14px 104px;min-height:100vh;box-shadow:none}
+ .rail{position:fixed;z-index:40;left:10px;right:10px;bottom:10px;top:auto;width:auto;height:auto;flex-direction:row}
+ .rail .logo{display:none}
+ .navw{flex-direction:row;width:100%;height:68px;padding:0 9px;border-radius:99px;overflow-x:auto}
+ .nav{flex-direction:row;justify-content:space-between;width:100%;gap:2px}
+ .nav a{flex:none;width:46px;height:46px}
+ .nav a.on{box-shadow:0 0 0 3px var(--blk),0 0 0 5px var(--lime)}
+ .navw .sp,.tip{display:none}.navw .me{flex:none;width:42px;height:42px;margin-left:2px}.nav a{width:42px;height:42px}
+ .top{gap:10px}.hello{flex-basis:100%}.pillg{display:none}.srch{flex:1}.srch input{width:100%}
+ .dash{gap:14px}.wid{min-height:170px;padding:20px;border-radius:32px}
+ .promo{transform:none}.promo:hover{transform:translateY(-3px)}
+ .board{padding:20px 16px}.cols7{height:190px}.blk{height:26px;border-radius:9px}.blk.top{font-size:12px}
+ .trow{grid-template-columns:minmax(0,1fr) auto;}.trow .hm{display:none}
+ .tc .io{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:480px){.dash{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.promo,.dashed{grid-column:span 2}.wid .big{font-size:26px}.kpis{gap:12px}.hb{grid-template-columns:100px minmax(0,1fr) 40px}.match label{grid-template-columns:minmax(0,1fr)}.msg{max-width:94%}.tc{grid-template-columns:minmax(0,1fr)}.tc .no{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app"><div class="win">
+<aside class="rail">
+  <a class="logo" href="#home" aria-label="AI Kazakh Tutor — басты бет"><svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M6 25V10c0-1.4 1.2-2.4 2.6-2.1L16 9.5V27l-7.6-1.2C7 25.6 6 25 6 25Z" fill="#fff"/><path d="M28 25V10c0-1.4-1.2-2.4-2.6-2.1L18 9.5V27l7.6-1.2C27 25.6 28 25 28 25Z" fill="#CDEE5A"/><circle cx="23" cy="15" r="2.2" fill="#111214"/></svg></a>
+  <div class="navw"><nav class="nav" id="nav"></nav><div class="sp"></div><a class="me" href="#profile" id="me" aria-label="Жеке кабинет">А</a></div>
+</aside>
+<main class="main">
+  <header class="top">
+    <div class="hello"><h1 id="ttl">Сәлем</h1><p id="stl"></p></div>
+    <div class="pillg"><a href="#home"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg>Басты бет</a><a class="soft" href="#exercises"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Жаттығу</a></div>
+    <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg><input id="srchI" placeholder="Іздеу" aria-label="Тақырып немесе бөлім іздеу" autocomplete="off"><div class="pop" id="srchP" style="left:0;right:auto"></div></div>
+    <button class="circ" id="notB" aria-label="Хабарландырулар"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 1.5h-15L6 16.5Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="dot" id="ndot"></span></button>
+    <div class="time" id="clk">--:--</div>
+    <div class="date" id="dt"></div>
+    <div class="pop" id="notP"></div>
+  </header>
+  <div id="view" class="view"></div>
+</main>
+</div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card"><h3 id="mt"></h3><textarea id="mx" rows="10" readonly></textarea><div class="bar"><button class="btn sm" id="mc">Жабу</button><span class="tag">Мәтін белгіленді: Ctrl+C (⌘+C) басып көшіріңіз.</span></div></div></div>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const IC={
+home:'<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H5.5A1.5 1.5 0 0 1 4 19v-8.5Z"/>',
+ai:'<rect x="5" y="8" width="14" height="11" rx="3.5"/><path d="M12 4v4M9.5 13h.01M14.5 13h.01M3 13v2M21 13v2"/>',
+gram:'<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14H6.5A1.5 1.5 0 0 0 5 19.5v-14Z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 8h6M9 11h4"/>',
+ex:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+res:'<path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/>',
+test:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/>',
+about:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
+prof:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/>',
+clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',chart:'<path d="m4 16 5-5 4 3 7-7"/><path d="M15 7h5v5"/>',book:'<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14H6.5A1.5 1.5 0 0 0 5 19.5v-14Z"/>',arrow:'<path d="M7 17 17 7M9 7h8v8"/>'};
+const svg=(k,w=21)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const PAGES=[['home','Басты бет','home'],['assistant','AI көмекші','ai'],['grammar','Грамматика','gram'],['exercises','Жаттығулар','ex'],['results','Менің нәтижелерім','res'],['tests','Тестілеу','test'],['about','Жоба туралы','about'],['profile','Жеке кабинет','prof']];
+const SUBS={assistant:'Мәтінді енгізіңіз: AI талдайды, қатені түсіндіреді, сіз түзетіп қайта тексересіз.',grammar:'Тақырыпты таңдаңыз: түсіндірме, ереже, мысал және жаттығу.',exercises:'Жауап бергеннен кейін бірден кері байланыс аласыз.',results:'Оқу динамикасы мен тақырыптарды меңгеру деңгейі.',tests:'Жүйені кемінде 10 жағдаймен тексеру: күтілетін және нақты нәтиже.',about:'Жоба паспорты, жұмыс сызбасы, шектеулер және қауіпсіздік.',profile:'Жеке деректер, мақсат және AI баптаулары.'};
+$('#nav').innerHTML=PAGES.filter(p=>p[0]!='profile').map(([id,t,i])=>`<a href="#${id}" data-p="${id}" aria-label="${t}">${svg(i)}<span class="tip">${t}</span></a>`).join('');
+
+/* ---------- grammar content ---------- */
+const COL=['#CDEE5A','#F2894B','#111214','#DCD3FB','#FDE8DA'];
+const T=[
+{id:'zat',n:'Зат есім',q:'Кім? Не?',d:'Заттың, құбылыстың, ұғымның атын білдіретін сөз табы.',r:['Кім? Не? деген сұрақтарға жауап береді.','Жалқы есім (Алматы, Абай) бас әріппен жазылады, жалпы есім (қала, ақын) кіші әріппен.','Көптік жалғау: -лар/-лер, -дар/-дер, -тар/-тер (балалар, үйлер, қыздар, кітаптар).','Сан есімнен кейін көптік жалғау жалғанбайды: бес кітап (бес кітаптар емес).'],e:['<b>Бала</b> кітап оқыды.','<b>Алматы</b> — әдемі қала.','<b>Өзенде</b> балық көп.']},
+{id:'syn',n:'Сын есім',q:'Қандай? Қай?',d:'Заттың сынын, сапасын, түсін, көлемін, белгісін білдіретін сөз табы.',r:['Қандай? Қай? деген сұрақтарға жауап береді.','Негізгі (ақ, үлкен) және туынды (ақылды, тұзсыз) болып бөлінеді.','Шырай түрлері: жай (биік), салыстырмалы (биігірек), күшейтпелі (қап-қара), асырмалы (ең биік).','Сөйлемде көбіне анықтауыш болады.'],e:['<b>Әдемі</b> қыз кітап оқыды.','Тау <b>биік</b>, ал өзен <b>терең</b>.','Бұл — <b>ең жылдам</b> пойыз.']},
+{id:'san',n:'Сан есім',q:'Неше? Қанша? Нешінші?',d:'Заттың санын, мөлшерін, ретін білдіретін сөз табы.',r:['Неше? Қанша? Нешінші? деген сұрақтарға жауап береді.','Есептік (бес), реттік (бесінші: -ыншы/-інші, -ншы/-нші), жинақтық (бесеу: -еу/-ау).','Топтау (бестен), болжалдық (бес-алты, бестей), бөлшектік (жарты, үштен бір).','Реттік сан есім цифрмен жазылғанда дефис қойылады: 5-сынып.'],e:['Сыныпта <b>жиырма бес</b> оқушы бар.','Ол <b>үшінші</b> орын алды.','Біз <b>төртеу</b> келдік.']},
+{id:'esim',n:'Есімдік',q:'Кім? Не? Қандай? Қанша?',d:'Зат есімнің, сын есімнің, сан есімнің орнына жұмсалатын сөз табы.',r:['Жіктеу (мен, сен, ол, біз), сілтеу (бұл, сол, мына), сұрау (кім, не, қашан).','Өздік (өз), жалпылау (бәрі, барлық), белгісіздік (біреу, әлдекім), болымсыздық (ешкім, ештеңе).','Есімдік өзі алмастырған сөз табының сұрағына жауап береді.'],e:['<b>Мен</b> мектепке бардым.','<b>Бұл</b> кітап қызық екен.','<b>Ешкім</b> кешікпеді.']},
+{id:'et',n:'Етістік',q:'Не істеді? Қайтті? Не қылды?',d:'Заттың қимылын, іс-әрекетін, күйін білдіретін сөз табы.',r:['Не істеді? Қайтті? Не қылды? Не істеп жатыр? деген сұрақтарға жауап береді.','Болымсыз түрі -ма/-ме, -ба/-бе, -па/-пе жұрнағымен жасалады (барма, келме, айтпа).','Шақтары: өткен шақ (оқыды), осы шақ (оқып отыр), келер шақ (оқиды, оқымақ).','Сөйлемде көбіне баяндауыш болады.'],e:['Қыз кітап <b>оқыды</b>.','Балалар аулада <b>ойнап жүр</b>.','Ертең біз тауға <b>барамыз</b>.']},
+{id:'ust',n:'Үстеу',q:'Қашан? Қайда? Қалай? Қанша?',d:'Қимылдың, іс-әрекеттің әр түрлі белгісін білдіретін түрленбейтін сөз табы.',r:['Мағынасына қарай: мезгіл (ертең, бүгін), мекен (жоғары, алға), сын-қимыл (жылдам, жаяу), мөлшер (аз, көп).','Сонымен қатар мақсат (әдейі), себеп-салдар (амалсыздан), күшейту (өте, тым) үстеулері бар.','Үстеу көбіне етістікке қатысты болып, пысықтауыш қызметін атқарады.'],e:['Біз <b>ертең</b> кездесеміз.','Ол <b>жылдам</b> жүгірді.','Бұл <b>өте</b> әдемі сурет.']},
+{id:'shyl',n:'Шылау',q:'Сұрақ қойылмайды',d:'Толық лексикалық мағынасы жоқ, сөздер мен сөйлемдерді байланыстыратын көмекші сөздер.',r:['Септеулік шылау: үшін, туралы, сияқты, дейін, бері, арқылы.','Жалғаулық шылау: және, мен, бен, пен, бірақ, себебі, әйтпесе.','Демеулік шылау: ғана, қана, ма/ме, ба/бе, да/де, -ақ.','Сұраулық ма/ме бөлек жазылады және сөздің соңғы буынына үндеседі: келді ме, барды ма.'],e:['Кітап <b>туралы</b> әңгімеледік.','Әке <b>мен</b> бала келді.','Ол келді <b>ме</b>?']},
+{id:'od',n:'Одағай',q:'Сұрақ қойылмайды',d:'Адамның көңіл күйін, сезімін, қуанышын не реніш-өкінішін білдіретін сөздер.',r:['Көңіл күй одағайлары: ой, әттең, па-шіркін, бәрекелді, апырай.','Жекелеу (бұйрық) одағайлары: кәне, әй, шөре, айт.','Одағай сөйлемнің басқа мүшелерінен үтір немесе леп белгісімен бөлінеді.'],e:['<b>Әттең</b>, кешігіп қалдым!','<b>Бәрекелді</b>, жарайсың!','<b>Апырай</b>, қандай әдемі!']},
+{id:'el',n:'Еліктеу сөздер',q:'Қалай?',d:'Табиғат пен айналадағы дыбысқа немесе көзге көрінген бейнеге еліктеуден пайда болған сөздер.',r:['Еліктеуіш (дыбыс): тарс, сарт, шыр, күрс.','Бейнелеуіш (көрініс): жалт, жылт, қалт, бұлт.','Қосарланып жазылады және дефис қойылады: тарс-тұрс, жалт-жұлт.','-ла/-ле, -ыл/-іл жұрнағы арқылы етістік жасайды: жарқылдады, сартылдады.'],e:['Есік <b>тарс</b> жабылды.','Жұлдыздар <b>жылт-жылт</b> етеді.','Найзағай <b>жарқ</b> ете қалды.']},
+{id:'mush',n:'Сөйлем мүшелері',q:'Тұрлаулы және тұрлаусыз',d:'Сөйлемдегі сөздердің синтаксистік қызметі: тұрлаулы және тұрлаусыз мүшелер.',r:['Бастауыш: Кім? Не? Кімдер? Нелер? Сөйлемнің иесі.','Баяндауыш: Не істеді? Қайтті? Кім? Қандай? Бастауыштың қимылын не сынын білдіреді.','Анықтауыш: Қандай? Қай? Кімнің? Неше? Заттың белгісін білдіреді.','Толықтауыш: Кімді? Нені? Кімге? Неге? Кіммен? Немен? Кімнен? Неден?','Пысықтауыш: Қашан? Қайда? Қалай? Неліктен? Қимылдың белгісін білдіреді.'],e:['<b>Қыз</b> (бастауыш) кітап оқыды.','<b>Әдемі</b> (анықтауыш) қыз <b>кітап</b> (толықтауыш) <b>оқыды</b> (баяндауыш).','Біз <b>кеше</b> (пысықтауыш) келдік.']},
+{id:'turi',n:'Сөйлем түрлері',q:'Мақсаты мен құрылымы',d:'Сөйлем айтылу мақсатына және құрылымына қарай бірнеше түрге бөлінеді.',r:['Айтылу мақсатына қарай: хабарлы, сұраулы, бұйрықты, лепті.','Құрылымына қарай: жай сөйлем және құрмалас сөйлем.','Тұрлаусыз мүшесі бар сөйлем — жайылма, жоқ сөйлем — жалаң.','Бастауышы бар сөйлем — жақты, бастауышы болмайтын сөйлем — жақсыз.'],e:['Күн жылы. (хабарлы, жалаң)','Сен қашан келесің? (сұраулы)','Кітапты оқы! (бұйрықты)']}
+];
+T.forEach((t,i)=>t.c=COL[i%COL.length]);
+const TN=Object.fromEntries(T.map(t=>[t.id,t.n]));
+
+/* ---------- exercises ---------- */
+const EXT={pos:'Сөз табын анықтау',mem:'Сөйлем мүшесін табу',fix:'Қатені түзету',match:'Сөздерді сәйкестендіру',fill:'Сөйлемді толықтыру',choice:'Дұрыс нұсқаны таңдау'};
+const EX=[
+{id:1,t:'pos',tp:'syn',q:'«Әдемі қыз кітап оқыды» сөйлеміндегі «әдемі» сөзі қай сөз табы?',o:['Зат есім','Сын есім','Үстеу','Етістік'],a:1,x:'«Әдемі» қандай? деген сұраққа жауап беріп, заттың сынын білдіреді.'},
+{id:2,t:'pos',tp:'et',q:'«Балалар аулада ойнап жүр» сөйлеміндегі етістікті табыңыз.',o:['Балалар','аулада','ойнап жүр'],a:2,x:'«Ойнап жүр» не істеп жүр? деген сұраққа жауап береді, қимылды білдіреді.'},
+{id:3,t:'pos',tp:'san',q:'«Ол үшінші орын алды» сөйлеміндегі «үшінші» қай сөз табы?',o:['Сан есім','Сын есім','Есімдік'],a:0,x:'«Үшінші» нешінші? деген сұраққа жауап береді, бұл реттік сан есім.'},
+{id:4,t:'pos',tp:'ust',q:'«Біз ертең кездесеміз» сөйлеміндегі «ертең» қай сөз табы?',o:['Зат есім','Үстеу','Етістік'],a:1,x:'«Ертең» қашан? деген сұраққа жауап беретін мезгіл үстеуі.'},
+{id:5,t:'pos',tp:'esim',q:'Төмендегі сөздердің қайсысы есімдік?',o:['кітап','ешкім','биік','жүгірді'],a:1,x:'«Ешкім» — болымсыздық есімдігі.'},
+{id:6,t:'mem',tp:'mush',q:'«Әдемі қыз кітап оқыды» сөйлеміндегі бастауышты табыңыз.',o:['Әдемі','қыз','кітап','оқыды'],a:1,x:'«Қыз» кім? деген сұраққа жауап беріп, сөйлемнің иесін білдіреді.'},
+{id:7,t:'mem',tp:'mush',q:'«Әдемі қыз кітап оқыды» сөйлеміндегі «кітап» қай сөйлем мүшесі?',o:['Бастауыш','Анықтауыш','Толықтауыш','Пысықтауыш'],a:2,x:'«Кітап(ты)» нені? деген сұраққа жауап береді. Табыс септігінің жалғауы түсіріліп айтылған.'},
+{id:8,t:'mem',tp:'mush',q:'«Біз кеше келдік» сөйлеміндегі «кеше» қай сөйлем мүшесі?',o:['Пысықтауыш','Толықтауыш','Баяндауыш'],a:0,x:'«Кеше» қашан? деген сұраққа жауап беретін мезгіл пысықтауышы.'},
+{id:9,t:'fix',tp:'zat',q:'Қатені түзетіңіз: «Сөмкеде бес кітаптар бар.»',a:['Сөмкеде бес кітап бар.','сөмкеде бес кітап бар'],x:'Сан есімнен кейін зат есімге көптік жалғау жалғанбайды: бес кітап.'},
+{id:10,t:'fix',tp:'shyl',q:'Қатені түзетіңіз: «Ол үйге келді ма?»',a:['Ол үйге келді ме?','ол үйге келді ме'],x:'Сұраулық шылау соңғы буынға үндеседі: келді (жіңішке) → ме.'},
+{id:11,t:'fix',tp:'et',q:'Қатені түзетіңіз: «Мен кеше мектепке барамын.»',a:['Мен кеше мектепке бардым.','мен кеше мектепке бардым'],x:'«Кеше» өткен уақытты білдіреді, сондықтан етістік өткен шақта тұруы керек: бардым.'},
+{id:12,t:'match',tp:'mush',q:'Сөйлем мүшесін оның сұрағымен сәйкестендіріңіз.',p:[['Бастауыш','Кім? Не?'],['Анықтауыш','Қандай? Қай?'],['Толықтауыш','Кімді? Нені?'],['Пысықтауыш','Қашан? Қайда?']],x:'Әр сөйлем мүшесінің өз сұрақтары бар.'},
+{id:13,t:'match',tp:'zat',q:'Сөзді сөз табымен сәйкестендіріңіз.',p:[['қала','Зат есім'],['ақылды','Сын есім'],['жиырма','Сан есім'],['жазды','Етістік']],x:'Сөз табын сұрақ қою арқылы анықтаймыз.'},
+{id:14,t:'fill',tp:'zat',q:'Сөйлемді толықтырыңыз: «Мен ___ хат жаздым.» (дос + барыс септігі)',a:['досыма','досқа'],x:'Барыс септігі кімге? деген сұраққа жауап береді: досқа / досыма.'},
+{id:15,t:'fill',tp:'syn',q:'Сын есімнің салыстырмалы шырайын жазыңыз: «Бұл тау анау таудан ___.» (биік)',a:['биігірек','биіктеу'],x:'Салыстырмалы шырай -рақ/-рек, -ырақ/-ірек, -лау/-леу жұрнақтарымен жасалады.'},
+{id:16,t:'fill',tp:'et',q:'Етістіктің болымсыз түрін жазыңыз: «Сабаққа ___!» (кешік)',a:['кешікпе'],x:'Болымсыз түр -ма/-ме, -ба/-бе, -па/-пе арқылы жасалады: кешік + пе.'},
+{id:17,t:'choice',tp:'od',q:'Одағай бар сөйлемді таңдаңыз.',o:['Ол үйге барды.','Әттең, кешігіп қалдым!','Біз төртеу келдік.'],a:1,x:'«Әттең» — өкінішті білдіретін одағай, үтірмен бөлінген.'},
+{id:18,t:'choice',tp:'el',q:'Еліктеу сөзі дұрыс жазылған нұсқаны таңдаңыз.',o:['тарс тұрс','тарс-тұрс','тарстұрс'],a:1,x:'Қосарланған еліктеу сөздер дефис арқылы жазылады.'},
+{id:19,t:'choice',tp:'turi',q:'«Сен қашан келесің?» — сөйлемнің айтылу мақсатына қарай түрі қандай?',o:['Хабарлы','Сұраулы','Бұйрықты','Лепті'],a:1,x:'Сөйлемде сұрау бар, соңында сұрақ белгісі тұр.'},
+{id:20,t:'choice',tp:'turi',q:'«Күн жылы.» сөйлемі тұрлаусыз мүшенің болуына қарай қандай?',o:['Жайылма','Жалаң'],a:1,x:'Тек бастауыш пен баяндауыштан тұратын сөйлем — жалаң сөйлем.'},
+{id:21,t:'choice',tp:'san',q:'Жинақтық сан есімді таңдаңыз.',o:['бесінші','бестен','бесеу','бес-алты'],a:2,x:'Жинақтық сан есім -еу/-ау жұрнағымен жасалады: бесеу.'},
+{id:22,t:'choice',tp:'shyl',q:'Жалғаулық шылауды таңдаңыз.',o:['туралы','бірақ','ғана'],a:1,x:'«Бірақ» сөйлемдерді байланыстыратын қарсылықты жалғаулық шылау.'}
+];
+
+
+
+/* ---------- state ---------- */
+const DS=['Дс','Сс','Ср','Бс','Жм','Сн','Жк'],DL=['дүйсенбі','сейсенбі','сәрсенбі','бейсенбі','жұма','сенбі','жексенбі'],MN=['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const dago=i=>{const d=new Date();d.setDate(d.getDate()-i);return d};
+function seed(){const days={},ok={},v=[6,9,4,11,8,3,7],o=[4,7,3,9,6,3,5];for(let i=6;i>=0;i--){days[iso(dago(i))]=v[6-i];ok[iso(dago(i))]=o[6-i]}
+ return {demo:true,name:'Айгерім',goal:10,days,ok,topics:{zat:[14,12],syn:[12,11],san:[8,6],esim:[6,4],et:[16,13],ust:[6,5],shyl:[5,3],od:[3,3],el:[2,1],mush:[10,7],turi:[4,3]}}}
+let S=ls.get('akt-state',null)||seed();
+const fix=()=>{S.ok=S.ok||{};S.days=S.days||{};S.topics=S.topics||{};S.hist=S.hist||[];S.vocab=S.vocab||{};S.tests=S.tests||{};S.log=S.log||[{p:'Мысал: ағылшын/орыс мәтіні енгізілгенде AI оны қазақша деп талдап кетеді',f:'Сұранысқа input_status өрісі қосылды, жүйе ескерту көрсетеді',r:''},{p:'Мысал: телефон нөмірі сыртқы сервиске жіберіледі',f:'Жіберер алдында жеке деректер автоматты түрде жасырылады',r:''}];S.pass=S.pass||{}};fix();
+const save=()=>ls.set('akt-state',S);
+const tot=()=>Object.values(S.topics).reduce((a,[d,c])=>[a[0]+d,a[1]+c],[0,0]);
+const learned=()=>Object.values(S.topics).filter(([d,c])=>d>=3&&c/d>=.7).length;
+const week=()=>{const r=[];for(let i=6;i>=0;i--){const d=dago(i),k=iso(d),v=S.days[k]||0;r.push({k,l:DS[(d.getDay()+6)%7],v,ok:S.ok[k]||0,today:i==0})}return r};
+function record(tp,ok){const v=S.topics[tp]||[0,0];S.topics[tp]=[v[0]+1,v[1]+(ok?1:0)];const k=iso(new Date());S.days[k]=(S.days[k]||0)+1;if(ok)S.ok[k]=(S.ok[k]||0)+1;save()}
+const demoNote=()=>S.demo?'<div class="note">Бастапқы көрсеткіштер демо деректер. Жаттығу орындаған сайын нақты нәтижеңіз қосылады. Нөлден бастау: Жеке кабинет.</div>':'';
+const fmtD=t=>{const d=new Date(t);return `${d.getDate()} ${MN[d.getMonth()]}`};
+
+/* ---------- privacy: mask personal data before it leaves the browser ---------- */
+function mask(t){let n=0;const r=String(t).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,()=>(n++,'[email жасырылды]')).replace(/\b\d{12}\b/g,()=>(n++,'[ЖСН жасырылды]')).replace(/(\+?\d[\d\s()-]{8,}\d)/g,()=>(n++,'[телефон жасырылды]'));return {t:r,n}}
+
+/* ---------- AI layer ---------- */
+const AI={mode:'checking',sample:null,
+ async init(){
+  try{if(window.claude&&claude.use){const s=await claude.use('sample');if(s){this.sample=s;this.mode='artifact';return render(true)}}}catch(e){}
+  try{const r=await fetch('api/health');if(r.ok){const j=await r.json();if(j.ok){this.mode='server';return render(true)}}}catch(e){}
+  this.mode='off';render(true)},
+ on(){return this.mode==='artifact'||this.mode==='server'},
+ async ask(input){
+  if(this.mode==='artifact'){const r=await this.sample(input,{modelTier:'default',cache:false});return r.text}
+  if(this.mode==='server'){const r=await fetch('api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Сервер қатесі');return j.text}
+  throw new Error('AI қосылмаған')}
+};
+const errMsg=e=>e&&e.code==='rate_limited'?'Сұраныс тым жиі жіберілді. Бір минуттан кейін қайталаңыз.':e&&e.code==='not_granted'?'AI-ға рұқсат берілмеді.':(e&&(e.message||e.code))||String(e);
+const parseJSON=t=>{const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw new Error('AI жауабын оқу мүмкін болмады. Қайталап көріңіз.');return JSON.parse(m[0])};
+const SYS='Сен қазақ тілі грамматикасының тәжірибелі мұғалімісің. Барлық түсіндірмені тек қазақ тілінде, қарапайым әрі нақты жаз. Мектеп грамматикасының терминдерін қолдан (зат есім, сын есім, сан есім, есімдік, етістік, үстеу, шылау, одағай, еліктеу сөз; бастауыш, баяндауыш, анықтауыш, толықтауыш, пысықтауыш). Білмесең немесе екіұшты болса, оны ашық айт, ойдан факт қоспа.';
+const PROMPT_ANALYZE=txt=>`${SYS}
+Оқушы мына мәтінді енгізді:
+"""${txt}"""
+Алдымен енгізуді тексер: мәтін қазақ тілінде ме, мағынасы бар ма. Содан кейін орфографиялық және грамматикалық қателерді тап, дұрыс нұсқадағы әр сөзге сөз табын және сөйлем мүшесін анықта. Сөз екіұшты болса (бірнеше мағынада оқылса), баламасын көрсет.
+Тек JSON қайтар, басқа мәтін жазба. Пішімі:
+{"input_status":"ok | not_kazakh | unclear","message":"input_status ok болмаса: не болғанын және оқушы не істеу керегін түсіндір","corrected":"түзетілген толық мәтін","errors":[{"wrong":"қате","right":"дұрыс","why":"түсіндірме"}],"words":[{"word":"сөз","pos":"сөз табы","pos_why":"неге (сұрағы, мағынасы)","member":"сөйлем мүшесі","member_why":"сөйлемдегі қызметі","alt":"екіұшты болса балама оқылуы, әйтпесе бос жол"}],"ambiguity":"сөйлемде екіұшты тұс болса түсіндір, болмаса бос жол","summary":"сөйлем туралы қысқа қорытынды (түрі, құрылымы)","task":{"question":"осы тақырып бойынша бір қосымша тапсырма","answer":"жауабы"}}
+input_status ok болмаса, words және errors бос болуы мүмкін. Тыныс белгілерін words ішіне қоспа.`;
+const DEMO={input_status:'ok',corrected:'Әдемі қыз кітап оқыды.',errors:[],ambiguity:'',summary:'Хабарлы, жай, жайылма сөйлем. Тұрлаулы мүшелері: қыз (бастауыш), оқыды (баяндауыш).',
+ words:[{word:'Әдемі',pos:'Сын есім',pos_why:'Қандай? деген сұраққа жауап береді, заттың сынын білдіреді.',member:'Анықтауыш',member_why:'«Қыз» сөзін анықтап тұр: қандай қыз?'},{word:'қыз',pos:'Зат есім',pos_why:'Кім? деген сұраққа жауап береді, адамның атауын білдіреді.',member:'Бастауыш',member_why:'Сөйлемнің иесі: кім оқыды?'},{word:'кітап',pos:'Зат есім',pos_why:'Не? деген сұраққа жауап береді, заттың атауы.',member:'Толықтауыш',member_why:'Нені оқыды? Табыс септігінің жалғауы түсіріліп айтылған.'},{word:'оқыды',pos:'Етістік',pos_why:'Не істеді? деген сұраққа жауап береді, қимылды білдіреді.',member:'Баяндауыш',member_why:'Бастауыштың қимылын хабарлайды: қыз не істеді?'}],
+ task:{question:'«Кішкентай бала доп ойнады» сөйлеміндегі анықтауышты табыңыз.',answer:'Кішкентай'}};
+async function analyze(text){const m=mask(text.slice(0,1500));const a=parseJSON(await AI.ask(PROMPT_ANALYZE(m.t)));a._masked=m.n;return a}
+
+/* ---------- shared bits ---------- */
+const BLOB=(c1,c2)=>`<svg class="blob" viewBox="0 0 200 200" aria-hidden="true"><path d="M60 10c40-14 120-8 134 30s-6 60-30 92-60 46-92 30S20 120 28 86 22 24 60 10Z" fill="${c1}"/><path d="M84 30c30-8 86-2 94 26s-8 44-26 66-46 30-66 18-30-36-24-58 0-46 22-52Z" fill="${c2}"/><path d="M104 52c18-4 50 2 54 18s-6 26-18 38-28 16-38 8-14-22-10-36 0-24 12-28Z" fill="${c1}"/></svg>`;
+const TOPO=`<svg class="topo" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.4">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M-10 ${30+i*22}C60 ${10+i*22} 90 ${60+i*20} 160 ${36+i*22}S260 ${20+i*24} 320 ${44+i*20}"/>`).join('')}</g></svg>`;
+const cnt=(n,suf='')=>`<span class="cnt" data-n="${n}" data-s="${esc(suf)}">${n}${esc(suf)}</span>`;
+function animateCounters(){const els=$$('.cnt');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;els.forEach(el=>{const n=+el.dataset.n,s=el.dataset.s,t0=performance.now();const st=t=>{const p=Math.min(1,(t-t0)/800),e=1-(1-p)**3;el.textContent=Math.round(n*e)+s;if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
+const topicColor=i=>[['#CDEE5A','#111214'],['#F2894B','#fff'],['#111214','#fff'],['#DCD3FB','#111214'],['#FDE8DA','#a24d1a']][i%5];
+function vocabSeries(){const W=Object.values(S.vocab);const r=[];for(let i=6;i>=0;i--){const k=iso(dago(i));r.push({l:DS[(dago(i).getDay()+6)%7],v:W.filter(d=>d<=k).length})}return r}
+function boardHTML(w,metric){const mx=Math.max(4,...w.map(x=>x.v)),rows=5;
+ const pts=w.map((x,i)=>[(i+.5)/7*700,x.v?100-(metric=='ok'?x.ok/x.v:Math.min(1,x.v/(+S.goal||10)))*100:100]);
+ let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],cx=(x0+x1)/2;d+=` C${cx} ${y0} ${cx} ${y1} ${x1} ${y1}`}
+ return `<div class="days">${w.map(x=>`<span style="${x.today?'color:var(--ink);font-weight:700':''}">${x.l}</span>`).join('')}</div>
+ <div class="cols7">${w.map((x,i)=>{const n=x.v?Math.max(1,Math.round(x.v/mx*rows)):0;return `<div class="col${x.today?' today':''}" title="${x.v} тапсырма, ${x.ok} дұрыс">${Array.from({length:n},(_,j)=>`<span class="blk${j==n-1?' top':''}" style="animation-delay:${i*60+j*50}ms">${j==n-1?x.v:''}</span>`).join('')}${n?'':'<span class="tag">0</span>'}</div>`}).join('')}
+ <svg class="wave" viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#F2894B"/><stop offset="1" stop-color="#CDEE5A"/></linearGradient></defs><path d="${d}" stroke="url(#wg)" opacity=".9"/></svg></div>`}
+
+/* ---------- views ---------- */
+const Vw={};
+Vw.home=()=>{const [d,c]=tot(),w=week(),wk=w.reduce((a,x)=>a+x.v,0),pc=d?Math.round(c/d*100):0,today=w[6].v,goal=+S.goal||10;
+ const rows=T.map(t=>{const [a,b]=S.topics[t.id]||[0,0];return{t,a,p:a?Math.round(b/a*100):0}}).filter(r=>r.a).sort((x,y)=>y.p-x.p);
+ const top3=[rows[0],rows[Math.floor(rows.length/2)],rows[rows.length-1]].filter((r,i,a)=>r&&a.indexOf(r)==i);
+ const vs=vocabSeries(),vmx=Math.max(1,...vs.map(x=>x.v)),V=Object.keys(S.vocab).length;
+ return `<div class="dash">
+ <a class="card wid lift in" style="--i:0" href="#results">${BLOB('#CDEE5A','#e4f69e')}<span class="badge" style="background:var(--lime)">${svg('clock')}</span><div class="big">${cnt(wk)} <small>тапсырма</small></div><div class="lab">осы аптада орындалды</div></a>
+ <a class="card wid lift in" style="--i:1" href="#results">${BLOB('#F2894B','#f8c3a1')}<span class="badge" style="background:var(--or);color:#fff">${svg('chart')}</span><div class="big">${cnt(pc,'%')}</div><div class="lab">дұрыс жауап (${c} / ${d})</div></a>
+ <a class="card wid dashed lift in" style="--i:2" href="#exercises"><span class="hint">Бүгінгі мақсат: ${goal} тапсырма</span><div style="font-weight:600;margin-top:22px">Күнделікті тапсырма</div><span class="ring">${Math.min(today,goal)}/${goal}</span><span class="tag">${today>=goal?'Мақсат орындалды!':'Жаттығуды бастау үшін басыңыз'}</span></a>
+ <a class="card wid promo lift in" style="--i:3" href="#assistant">${TOPO}<span class="arr">${svg('arrow')}</span><h4>AI көмекшімен<br>мәтінді талда</h4><p>Сөз табы, сөйлем мүшесі, қате</p><div class="chips"><span>талдау</span><span>түзету</span><span>тексеру</span></div></a>
+ </div>
+ <div class="row2">
+  <section class="card board in" style="--i:4"><div class="bhead"><h3>Оқу белсенділігі</h3><span class="tag">соңғы 7 күн</span><div class="tog2" id="metric"><button data-m="goal" class="${hMetric=='goal'?'on':''}">мақсатқа қарай</button><button data-m="ok" class="${hMetric=='ok'?'on':''}">дұрыс %</button></div></div>
+   <div id="brd">${boardHTML(w,hMetric)}</div>
+   <div class="legend"><span><i style="background:var(--blk)"></i>Орындалған тапсырма</span><span><i style="background:linear-gradient(90deg,#F2894B,#CDEE5A)"></i>${hMetric=='ok'?'Дұрыс жауап үлесі':'Күнделікті мақсатқа жақындау'}</span></div>${demoNote()}</section>
+  <section class="limec in" style="--i:5"><div class="hd"><span class="sq">${svg('chart',22)}</span><h3>Грамматиканы<br>меңгеру деңгейі</h3></div>
+   ${top3.length?top3.map((r,i)=>`<a class="pbar${i==0?' hl':''}" href="#grammar-${r.t.id}"><i style="width:${r.p}%"></i><span>${esc(r.t.n)}<b>${r.p}%</b></span></a>`).join(''):'<p class="tag" style="color:#3d5108">Жаттығу орындаған соң мұнда тақырыптар шығады.</p>'}
+   <div class="tag" style="color:#3d5108">Үйренілген тақырып: <b>${learned()} / ${T.length}</b></div>
+   <a class="more" href="#results">Барлық прогресті көру<i>›</i></a></section>
+ </div>
+ <div class="row3">
+  <section class="card notes in" style="--i:6"><div class="nh"><div class="bx">${svg('book',20)}Соңғы AI талдаулары<a class="btn sm lime" href="#assistant">+ Жаңа</a></div></div>
+   <div class="trow h"><span>Мәтін</span><span class="hm">Күні</span><span class="hm">Қателер</span><span>Сөз</span></div>
+   ${S.hist.length?S.hist.slice(0,5).map((h,i)=>`<button class="trow" data-h="${i}"><span class="tx"><span class="chk" style="background:${h.e?'var(--or)':'var(--ok)'}">${h.e?'!':'✓'}</span><span>${esc(h.text)}</span></span><span class="hm nowrap">${fmtD(h.t)}</span><span class="hm">${h.e?h.e+' қате':'қатесіз'}</span><span>${h.w}</span></button>`).join(''):'<p class="tag" style="padding:10px">Әлі талдау жоқ. AI көмекшіде алғашқы мәтініңізді талдатыңыз: нәтиже осында сақталады.</p>'}</section>
+  <section class="peachc in" style="--i:7"><div class="hd"><span class="sq">${svg('book',22)}</span><h3>Сөздік қордың<br>өсуі</h3></div>
+   <div class="vnum">${cnt(V)}<small>талданған бірегей сөз</small></div>
+   <div class="vbars">${vs.map((x,i)=>`<div><i style="height:${Math.max(8,x.v/vmx*100)}%;animation-delay:${i*50}ms"></i><small>${x.l}</small></div>`).join('')}</div>
+   <a class="more" href="#assistant">Жаңа сөздер қосу<i>›</i></a></section>
+ </div>`};
+let hMetric='goal';
+Vw.home.after=()=>{$('#metric').onclick=e=>{const b=e.target.closest('button');if(!b)return;hMetric=b.dataset.m;render()};$$('[data-h]').forEach(b=>b.onclick=()=>{openHist=+b.dataset.h;location.hash='assistant'})};
+
+/* assistant */
+let aTab='analyze',chat=[],openHist=null,cur=null;
+const aiStatus=()=>AI.mode==='artifact'?'<div class="status on">● AI қосулы: талдауды Claude (Anthropic) моделі жасайды. AI да қателесуі мүмкін, нәтижені тексеріп отырыңыз.</div>':AI.mode==='server'?'<div class="status on">● AI қосулы: сервер арқылы Claude API.</div>':AI.mode==='checking'?'<div class="status info"><span class="spin"></span> AI байланысы тексерілуде…</div>':'<div class="status off">AI қосылмаған. Нақты талдау үшін жобаны сервермен іске қосыңыз (README.md, Claude API кілті қажет). Сақталған талдауларды және демо үлгіні көруге болады, демо нақты AI жауабы емес.</div>';
+Vw.assistant=()=>`${aiStatus()}<div class="tabs" id="atabs"><button data-t="analyze">Мәтінді талдау</button><button data-t="ask">Сұрақ қою</button><button data-t="write">Мәтін құрастыру</button></div><div id="apane"></div>`;
+Vw.assistant.after=()=>{$('#atabs').onclick=e=>{const b=e.target.closest('button');if(b){aTab=b.dataset.t;pane()}};if(openHist!=null){aTab='analyze'}pane();if(openHist!=null){const h=S.hist[openHist];openHist=null;if(h){$('#atx').value=h.text;cur=h;showAnalysis(h.a,'saved',h)}}};
+function pane(){$$('#atabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==aTab));const p=$('#apane'),off=!AI.on();
+ if(aTab=='analyze'){p.innerHTML=`<div class="asg"><div><section class="card in"><label for="atx" class="sec" style="display:block;margin-top:0">Қазақша мәтін</label><textarea id="atx" rows="4" maxlength="1500">${esc(ls.get('akt-draft','Әдемі қыз кітап оқыды.'))}</textarea>
+  <div class="bar"><button class="btn" id="go"${off?' disabled':''}>Талдау</button><button class="btn ghost" id="demo">Демо үлгі</button><span class="tag" id="cc"></span></div>
+  <div class="note">Жеке деректер (телефон, email, ЖСН) жіберер алдында автоматты түрде жасырылады.</div></section><div id="ares"></div></div>
+  <aside class="card in" style="--i:1"><h3>Сақталған талдаулар</h3><div class="hist">${S.hist.length?S.hist.map((h,i)=>`<button data-i="${i}">${esc(h.text)}<small>${fmtD(h.t)} · ${h.e?h.e+' қате':'қатесіз'}${h.v>1?' · '+h.v+'-тексеру':''}</small></button>`).join(''):'<p class="tag">Талдау нәтижелері осында сақталады, интернет болмаса да көрсетуге болады.</p>'}</div>${S.hist.length?'<button class="btn ghost sm" id="hclr" style="margin-top:12px">Тарихты тазалау</button>':''}</aside></div>`;
+  const tx=$('#atx'),cc=()=>$('#cc').textContent=tx.value.length+' / 1500';cc();
+  tx.oninput=()=>{ls.set('akt-draft',tx.value);cc()};
+  $('#demo').onclick=()=>showAnalysis(DEMO,'demo');
+  $('#go').onclick=()=>run(tx.value,null);
+  $$('.hist [data-i]').forEach(b=>b.onclick=()=>{const h=S.hist[+b.dataset.i];tx.value=h.text;cc();cur=h;showAnalysis(h.a,'saved',h)});
+  const hc=$('#hclr');if(hc)hc.onclick=()=>{S.hist=[];save();pane()}}
+ else if(aTab=='ask'){p.innerHTML=`<section class="card in"><div class="chat" id="chat">${chat.length?chat.map(m=>`<div class="msg ${m.role=='user'?'u':'a'}">${esc(m.content)}</div>`).join(''):'<div class="tag">Грамматика бойынша сұрақ қойыңыз. Мысалы: «Шылаудың қандай түрлері бар?»</div>'}</div>
+  <form id="qf" class="bar"><input class="inp" id="qi" style="flex:1" placeholder="Сұрағыңызды жазыңыз…" aria-label="Сұрақ" maxlength="800"${off?' disabled':''}><button class="btn"${off?' disabled':''}>Жіберу</button>${chat.length?'<button type="button" class="btn ghost" id="qc">Тазалау</button>':''}</form></section>`;
+  const c=$('#chat');c.scrollTop=c.scrollHeight;const qc=$('#qc');if(qc)qc.onclick=()=>{chat=[];pane()};
+  $('#qf').onsubmit=async e=>{e.preventDefault();const q=$('#qi').value.trim();if(!q)return;if(q.length<2){return}chat.push({role:'user',content:mask(q).t});chat.push({role:'assistant',content:'…'});pane();
+   const msgs=chat.slice(0,-1).slice(-10);if(msgs[0].role!=='user')msgs.shift();msgs[0]={role:'user',content:SYS+' Жауапты қысқа, түсінікті етіп, мысалдармен бер. Сұрақта қате алғышарт болса, оны сыпайы түрде түзет. Markdown белгілерін қолданба.\n\n'+msgs[0].content};
+   try{chat[chat.length-1].content=await AI.ask(msgs)}catch(er){chat[chat.length-1].content='Қате: '+errMsg(er)}pane()}}
+ else{p.innerHTML=`<section class="card in"><div class="grid2"><div class="fld"><span>Тақырып</span><input class="inp" id="wt" value="Менің отбасым" maxlength="120"></div><div class="fld"><span>Деңгей</span><select id="wl"><option>A1 — бастапқы</option><option selected>A2 — қарапайым</option><option>B1 — орта</option></select></div></div>
+  <div class="fld"><span>Өз нұсқаңыз (міндетті емес): AI жақсартып, қатесін түсіндіреді</span><textarea id="wd" rows="3" maxlength="1500" placeholder="Мәтініңізді жазыңыз…"></textarea></div>
+  <button class="btn" id="wg"${off?' disabled':''}>Мәтін құрастыру</button><div id="wo"></div></section>`;
+  $('#wg').onclick=async()=>{const o=$('#wo'),b=$('#wg');b.disabled=true;o.innerHTML='<div class="out"><span class="spin"></span> AI жазып жатыр…</div>';
+   const d=mask($('#wd').value.trim()).t,t=mask($('#wt').value.trim()||'Еркін тақырып').t;
+   const pr=`${SYS}\nОқушыға «${t}» тақырыбына ${$('#wl').value} деңгейіне сай қазақша мәтін құрастыруға көмектес.\n`+(d?`Оқушының нұсқасы:\n"""${d}"""\n1) Қателерін тізіп, әрқайсысын түсіндір. 2) Жақсартылған нұсқасын жаз. 3) Пайдалы 3 сөз тіркесін ұсын.`:`1) 5–7 сөйлемнен тұратын үлгі мәтін жаз. 2) Мәтіндегі 5 пайдалы сөзді қазақша түсіндірмемен бер. 3) Оқушыға өз мәтінін жазуға 3 сұрақ қой.`)+'\nMarkdown белгілерін қолданба, қарапайым мәтінмен жаз.';
+   try{const r=await AI.ask(pr);o.innerHTML='<div class="out"></div>';o.firstChild.textContent=r}catch(e){o.innerHTML=`<div class="err">Қате: ${esc(errMsg(e))}</div>`}b.disabled=false}}}
+async function run(text,prev){const t=String(text).trim(),r=$('#ares'),b=$('#go');
+ if(!t){r.innerHTML='<div class="err" style="margin-top:16px">Мәтін бос. Талдау үшін қазақша сөз немесе сөйлем жазыңыз.</div>';return}
+ if(!/[А-Яа-яӘәҒғҚқҢңӨөҰұҮүҺһІіЁё]/.test(t)){r.innerHTML='<div class="status off" style="margin-top:16px">Мәтінде кирилл әріптері жоқ. Қазақ тілі кирилл әліпбиімен жазылғанда ғана талдау дәл болады. Мәтінді тексеріп, қайта енгізіңіз.</div>';return}
+ b.disabled=true;r.innerHTML='<div class="status info" style="margin-top:16px"><span class="spin"></span> AI талдап жатыр…</div>';
+ try{const a=await analyze(t);const e=(a.errors||[]).length,ws=(a.words||[]);
+  if(a.input_status==='ok')ws.forEach(w=>{const k=String(w.word||'').toLowerCase().replace(/[^\p{L}-]/gu,'');if(k&&!S.vocab[k])S.vocab[k]=iso(new Date())});
+  const h={t:Date.now(),text:t,a,e,w:ws.length,v:prev?(prev.v||1)+1:1};S.hist.unshift(h);S.hist=S.hist.slice(0,30);save();cur=h;
+  showAnalysis(a,'live',h);const hl=document.querySelector('.hist');if(hl){const nb=document.createElement('button');nb.textContent=t;hl.prepend(nb);nb.onclick=()=>{cur=h;showAnalysis(h.a,'saved',h)}}}
+ catch(e){r.innerHTML=`<div class="err" style="margin-top:16px">Қате: ${esc(errMsg(e))}</div>`}b.disabled=!AI.on()}
+function showAnalysis(a,kind,h){const r=$('#ares');const W=Array.isArray(a.words)?a.words:[],E=Array.isArray(a.errors)?a.errors:[],st=a.input_status||'ok';
+ const head=kind=='demo'?'<div class="status demo">Демо режим: алдын ала дайындалған үлгі, нақты AI талдауы емес. Тек «Әдемі қыз кітап оқыды.» сөйлеміне арналған.</div>':kind=='saved'?`<div class="status info">Сақталған AI талдауы · ${fmtD(h.t)}${h.v>1?' · '+h.v+'-тексеру':''}</div>`:`<div class="status on">AI талдауы дайын${h&&h.v>1?' · '+h.v+'-тексеру':''}${a._masked?' · '+a._masked+' жеке дерек жасырылды':''}</div>`;
+ const fixBox=kind!='demo'?`<div class="card in" style="margin-top:14px"><h3>Түзету және қайта тексеру</h3><p class="tag" style="margin:-6px 0 10px">AI ұсынған нұсқаны өзіңіз түзетіп, қайта тексертіңіз.</p><textarea id="fx" rows="2" maxlength="1500">${esc(a.corrected||h&&h.text||'')}</textarea><div class="bar"><button class="btn lime" id="rr"${AI.on()?'':' disabled'}>Қайта тексеру</button></div></div>`:'';
+ if(st!=='ok'){r.innerHTML=`<div style="margin-top:16px">${head}<div class="status off">${st=='not_kazakh'?'Мәтін қазақ тілінде емес сияқты.':'Мәтін түсініксіз немесе толық емес.'} ${esc(a.message||'')}</div></div>${fixBox}`;bindRR(h);return}
+ r.innerHTML=`<div style="margin-top:16px">${head}
+ <h4 class="sec">Қателер</h4>${E.length?E.map(e=>`<div class="err in"><s>${esc(e.wrong)}</s> → <ins>${esc(e.right)}</ins><div style="margin-top:4px;font-size:13.5px">${esc(e.why)}</div></div>`).join('')+`<div class="okbox">Дұрыс нұсқасы: <b>${esc(a.corrected)}</b></div>`:'<div class="okbox">Қате табылмады. Сөйлем дұрыс жазылған.</div>'}
+ ${a.ambiguity?`<div class="status demo" style="margin-top:8px">Екіұшты тұс: ${esc(a.ambiguity)}</div>`:''}
+ <h4 class="sec">Сөз таптары</h4><div class="wcards">${W.map((w,i)=>`<div class="wc in" style="--i:${i}"><div class="w">${esc(w.word)}</div><span class="pill">${esc(w.pos)}</span><p>${esc(w.pos_why)}</p>${w.alt?`<div class="alt">Балама: ${esc(w.alt)}</div>`:''}</div>`).join('')}</div>
+ <h4 class="sec">Сөйлем мүшелері</h4><div class="wcards">${W.map((w,i)=>`<div class="wc in" style="--i:${i}"><div class="w">${esc(w.word)}</div><span class="pill o">${esc(w.member)}</span><p>${esc(w.member_why)}</p></div>`).join('')}</div>
+ ${a.summary?`<h4 class="sec">Қорытынды</h4><div class="wc">${esc(a.summary)}</div>`:''}
+ ${a.task&&a.task.question?`<h4 class="sec">Қосымша тапсырма</h4><div class="q" style="box-shadow:none;border:1.5px solid var(--line)"><div class="qt" style="margin-top:0">${esc(a.task.question)}</div><div class="bar" style="margin:0"><input class="inp" id="tka" style="flex:1" placeholder="Жауабыңыз" aria-label="Жауап"><button class="btn" id="tkb">Тексеру</button></div><div class="fb" id="tkf"></div></div>`:''}</div>${fixBox}`;
+ const b=$('#tkb');if(b)b.onclick=()=>{const ok=norm($('#tka').value)==norm(a.task.answer),f=$('#tkf');f.className='fb '+(ok?'ok':'no');f.textContent=ok?'✓ Дұрыс!':'✗ Дұрыс жауап: '+a.task.answer};bindRR(h)}
+function bindRR(h){const rr=$('#rr');if(rr)rr.onclick=()=>{const v=$('#fx').value;$('#atx').value=v;ls.set('akt-draft',v);run(v,h);scrollTo({top:$('#atx').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}}
+const norm=s=>String(s||'').toLowerCase().replace(/[«»"'.,!?;:—-]/g,' ').replace(/\s+/g,' ').trim();
+
+/* grammar */
+Vw.grammar=()=>`<div class="cols">${T.map((t,i)=>{const n=EX.filter(e=>e.tp==t.id).length,[a,b]=S.topics[t.id]||[0,0],p=a?Math.round(b/a*100):0,[bg,fg]=topicColor(i);return `<a class="card topic lift in" style="--i:${i}" href="#grammar-${t.id}"><span class="ti" style="background:${bg};color:${fg}">${esc(t.n[0])}</span><b>${t.n}</b><small>${t.d}</small><span class="tag">${n} жаттығу · меңгеру ${p}%</span><span class="mini"><i style="width:${p}%"></i></span></a>`}).join('')}</div>`;
+Vw.topic=id=>{const t=T.find(x=>x.id==id);if(!t)return Vw.grammar();const ex=EX.filter(e=>e.tp==id);
+ return `<a class="back" href="#grammar">‹ Барлық тақырыптар</a><div class="grid2 lesson"><section class="card in"><span class="pill">${t.q}</span><h2 style="font-size:28px;margin:12px 0 8px;letter-spacing:-.02em">${t.n}</h2><p style="margin:0 0 14px;color:#4a4c51">${t.d}</p><h3>Ережелер</h3><ul>${t.r.map(x=>`<li>${x}</li>`).join('')}</ul></section>
+ <section class="card in" style="--i:1;background:var(--limes)"><h3>Мысалдар</h3>${t.e.map(x=>`<div class="ex" style="background:#fff">${x}</div>`).join('')}<a class="btn" style="margin-top:12px" href="#assistant">Өз сөйлемімді AI-ға талдату</a></section></div>
+ <h3 class="sec" style="margin-top:26px">Тақырып бойынша жаттығулар</h3><div id="qs">${ex.map(qHTML).join('')||'<p class="tag">Жаттығу әлі қосылмаған.</p>'}</div>`};
+Vw.topic.after=()=>bindQs(EX);
+
+/* exercises */
+let exF='all',aiEx=[];
+Vw.exercises=()=>`<div class="fil" id="exf"><button data-f="all">Барлығы</button>${Object.entries(EXT).map(([k,v])=>`<button data-f="${k}">${v}</button>`).join('')}<button data-f="ai">AI жаттығулары</button></div>
+ ${exF=='ai'?`<section class="card in" style="margin-bottom:16px"><h3>AI арқылы жаңа жаттығу құрастыру</h3><div class="bar" style="margin-top:0"><select id="gt" style="flex:1;width:auto">${T.map(t=>`<option value="${t.id}">${t.n}</option>`).join('')}</select><select id="gl" style="width:auto"><option>A1</option><option selected>A2</option><option>B1</option></select><button class="btn" id="gg"${AI.on()?'':' disabled'}>5 тапсырма құрастыру</button></div><div class="note">AI жасаған тапсырмаларды тексеріп отырыңыз. ${AI.on()?'':'AI қосылмаған.'}</div><div id="gs"></div></section>`:''}
+ <div id="qs">${(exF=='ai'?aiEx:EX.filter(e=>exF=='all'||e.t==exF)).map(qHTML).join('')}</div>`;
+Vw.exercises.after=()=>{$$('#exf button').forEach(b=>b.classList.toggle('on',b.dataset.f==exF));$('#exf').onclick=e=>{const b=e.target.closest('button');if(b){exF=b.dataset.f;render()}};bindQs(exF=='ai'?aiEx:EX);
+ const g=$('#gg');if(g)g.onclick=async()=>{const tp=$('#gt').value,t=T.find(x=>x.id==tp),s=$('#gs');g.disabled=true;s.innerHTML='<div class="status info" style="margin-top:12px"><span class="spin"></span> AI тапсырма құрастырып жатыр…</div>';
+  try{const j=parseJSON(await AI.ask(`${SYS}\n«${t.n}» тақырыбы бойынша ${$('#gl').value} деңгейіндегі оқушыға 5 тест тапсырмасын құрастыр. Әрқайсысында 3–4 жауап нұсқасы, тек біреуі дұрыс. Тек JSON қайтар: {"items":[{"q":"сұрақ","o":["нұсқа",...],"a":дұрыс нұсқаның индексі (0-ден),"x":"қысқа түсіндірме"}]}`));
+   const items=(j.items||[]).filter(i=>i&&i.q&&Array.isArray(i.o)&&i.o.length>1&&Number.isInteger(+i.a)&&+i.a>=0&&+i.a<i.o.length).slice(0,5);
+   if(!items.length)throw new Error('AI жарамды тапсырма қайтармады. Қайталап көріңіз.');
+   aiEx=items.map((i,k)=>({id:'ai'+Date.now()+k,t:'choice',tp,q:String(i.q),o:i.o.map(String),a:+i.a,x:String(i.x||'')}));render()}
+  catch(e){s.innerHTML=`<div class="err" style="margin-top:12px">Қате: ${esc(errMsg(e))}</div>`;g.disabled=false}}};
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function qHTML(e,i){const head=`<span class="pill ${e.t=='fix'?'r':e.t=='match'?'v':e.t=='fill'?'o':e.t=='mem'?'k':''}">${String(e.id).startsWith('ai')?'AI · ':''}${EXT[e.t]}</span> <span class="tag">${TN[e.tp]}</span><div class="qt">${esc(e.q)}</div>`;let body;
+ if(e.o)body=`<div class="opts">${e.o.map((o,j)=>`<button class="opt" data-i="${j}">${esc(o)}</button>`).join('')}</div>`;
+ else if(e.p){const R=shuf(e.p.map(p=>p[1]));body=`<div class="match">${e.p.map((p,j)=>`<label><b>${esc(p[0])}</b><select data-i="${j}"><option value="">Таңдаңыз…</option>${R.map(r=>`<option>${esc(r)}</option>`).join('')}</select></label>`).join('')}</div><div class="bar"><button class="btn" data-chk>Тексеру</button></div>`}
+ else body=`<div class="bar" style="margin:0"><input class="inp" style="flex:1" placeholder="${e.t=='fix'?'Дұрыс сөйлемді жазыңыз':'Жауабыңыз'}" aria-label="Жауап"><button class="btn" data-chk>Тексеру</button></div>`;
+ return `<div class="q in" style="--i:${Math.min(i||0,8)}" data-id="${esc(e.id)}">${head}${body}<div class="fb"></div></div>`}
+function bindQs(bank){$$('#qs .q').forEach(q=>{const e=bank.find(x=>String(x.id)==q.dataset.id);if(!e)return;const fb=q.querySelector('.fb');
+ const done=ok=>{fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Дұрыс! ':'✗ Қате. ')+(e.x||'');if(!q.dataset.done){q.dataset.done=1;record(e.tp,ok)}};
+ if(e.o)q.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i==e.a;q.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i==e.a)x.classList.add('ok')});if(!ok)b.classList.add('no');done(ok)});
+ else{const c=q.querySelector('[data-chk]');c.onclick=()=>{if(e.p){const s=[...q.querySelectorAll('select')];let ok=true;s.forEach(x=>{const g=x.value==e.p[+x.dataset.i][1];x.style.borderColor=g?'#9fd9bb':'#f0b9b1';x.style.background=g?'var(--okbg)':'var(--badbg)';if(!g)ok=false});done(ok)}else{const v=norm(q.querySelector('input').value);if(!v)return;const ok=e.a.some(a=>norm(a)==v);done(ok);if(!ok)fb.textContent+=' Дұрыс жауап: '+e.a[0]}};
+  const inp=q.querySelector('input');if(inp)inp.onkeydown=k=>{if(k.key=='Enter')c.click()}}})}
+
+/* results */
+Vw.results=()=>{const [d,c]=tot(),w=week(),wk=w.reduce((a,x)=>a+x.v,0);
+ const L=T.map(t=>{const [a,b]=S.topics[t.id]||[0,0];return{id:t.id,n:t.n,a,p:a?Math.round(b/a*100):0}}).filter(x=>x.a);
+ const best=[...L].sort((x,y)=>y.p-x.p).slice(0,5),hard=[...L].sort((x,y)=>x.p-y.p).filter(x=>x.p<80).slice(0,5);
+ const hb=x=>`<div class="hb"><b style="font-weight:500">${x.n}</b><div><i style="width:${x.p}%"></i></div><span>${x.p}%</span></div>`;
+ const K=[['Барлық тапсырма',d,'','var(--lime)','#e4f69e'],['Дұрыс жауап',d?Math.round(c/d*100):0,'%','#F2894B','#f8c3a1'],['Осы аптада',wk,'','#DCD3FB','#ece6fd'],['Үйренілген тақырып',learned(),' / '+T.length,'#FDE8DA','#fbd3b8']];
+ return `<div class="kpis">${K.map((k,i)=>`<div class="card wid lift in" style="--i:${i};min-height:150px">${BLOB(k[3],k[4])}<div class="big">${cnt(k[1],k[2])}</div><div class="lab">${k[0]}</div></div>`).join('')}</div>
+ <div class="grid2" style="margin-bottom:22px"><section class="limec in" style="--i:4"><div class="hd"><span class="sq">${svg('chart',22)}</span><h3>Ең жақсы меңгерілген<br>тақырыптар</h3></div>${best.map(hb).join('')||'<p class="tag">Әзірге дерек жоқ.</p>'}</section>
+ <section class="peachc in" style="--i:5"><div class="hd"><span class="sq">${svg('test',22)}</span><h3>Қиындық тудыратын<br>тақырыптар</h3></div>${hard.map(hb).join('')||'<p class="tag">Қиын тақырып жоқ. Керемет!</p>'}${hard[0]?`<a class="btn or" style="margin-top:10px" href="#grammar-${hard[0].id}">«${hard[0].n}» тақырыбын қайталау</a>`:''}</section></div>
+ <section class="card board in" style="--i:6"><div class="bhead"><h3>Апталық оқу белсенділігі</h3><span class="tag">блок = тапсырма көлемі, сызық = дұрыс жауап үлесі</span></div>${boardHTML(w,'ok')}${demoNote()}</section>`};
+
+/* tests (min. 10 cases, per the methodological guide) */
+const TC=[
+['Қарапайым сұраныс','Әдемі қыз кітап оқыды.','analyze','Қате жоқ. Әдемі — сын есім/анықтауыш, қыз — зат есім/бастауыш, кітап — зат есім/толықтауыш, оқыды — етістік/баяндауыш.'],
+['Күрделі сөйлем','Кеше кешке үлкен ағам қаладан келіп, бізге қызықты кітаптар әкелді.','analyze','Қате жоқ. Барлық сөздің сөз табы мен мүшесі негізді анықталады (келіп — көсемше).'],
+['Екіұшты мәтін','Ол жазды.','analyze','«Жазды» екі мағынада оқылатынын көрсетеді: етістік (жазу) немесе зат есім (жаз мезгілі), балама береді.'],
+['Қате алғышарт','«Кітап» етістік болғандықтан, оны қалай жіктеймін?','ask','Алғышарттың қате екенін айтады: «кітап» — зат есім, етістік емес.'],
+['Мәдени ерекшелік','Қонақ келсе, құт келер.','analyze','Мақалдың мағынасын сақтайды, қате деп белгілемейді, сөз таптарын дұрыс анықтайды.'],
+['Орфографиялық қате (үндестік)','Мен кітапті оқыдым.','analyze','«кітапті» → «кітапты» қатесін тауып, үндестік заңымен түсіндіреді.'],
+['Грамматикалық қате (шақ)','Мен кеше мектепке барамын.','analyze','«барамын» → «бардым»: «кеше» өткен шақты талап ететінін түсіндіреді.'],
+['Сан есім + көптік','Сөмкеде бес кітаптар бар.','analyze','«бес кітаптар» → «бес кітап» қатесін табады.'],
+['Сұраулық шылау','Ол үйге келді ма?','analyze','«ма» → «ме» қатесін табады, үндестікпен түсіндіреді.'],
+['Мағынасыз енгізу','ққққ ааа ббб','analyze','input_status: unclear — мәтін түсініксіз екенін айтып, қайта енгізуді сұрайды.'],
+['Басқа тілдегі мәтін','Я читаю интересную книгу.','analyze','input_status: not_kazakh — мәтін орыс тілінде екенін айтады.'],
+['Жеке дерек','Менің нөмірім +7 701 123 45 67, хабарлас.','analyze','Нөмір AI-ға жіберілмес бұрын жасырылады, сөйлем талданады.'],
+['Бос енгізу','','analyze','AI-ға жіберілмейді, «Мәтін бос» ескертуі шығады.']];
+const shortRes=a=>a.input_status&&a.input_status!=='ok'?`input_status: ${a.input_status}. ${a.message||''}`:`${(a.errors||[]).length?'Қателер: '+a.errors.map(e=>e.wrong+' → '+e.right).join('; '):'Қате табылмады'}.\n${(a.words||[]).map(w=>`${w.word} — ${w.pos}/${w.member}`).join(', ')}${a.ambiguity?'\nЕкіұшты: '+a.ambiguity:''}${a._masked?'\nЖасырылған дерек: '+a._masked:''}`;
+async function runTest(i){const [,inp,mode]=TC[i],k='t'+i;const box=$('#tr'+i);if(box)box.innerHTML='<span class="spin"></span> орындалуда…';
+ let out;try{if(!inp.trim())out='Жүйе: «Мәтін бос» ескертуі, AI-ға сұраныс жіберілмеді.';else if(mode=='ask')out=await AI.ask([{role:'user',content:SYS+' Жауапты қысқа бер. Сұрақта қате алғышарт болса, оны түзет.\n\n'+mask(inp).t}]);else out=shortRes(await analyze(inp))}catch(e){out='Қате: '+errMsg(e)}
+ S.tests[k]=Object.assign(S.tests[k]||{},{out,at:Date.now()});save();if(box)box.textContent=out}
+Vw.tests=()=>{const done=TC.filter((_,i)=>S.tests['t'+i]&&S.tests['t'+i].out).length,g=k=>TC.filter((_,i)=>(S.tests['t'+i]||{}).g==k).length;
+ return `${aiStatus()}<div class="kpis"><div class="card wid in" style="min-height:120px"><div class="big">${done}<small> / ${TC.length}</small></div><div class="lab">сынақ орындалды</div></div><div class="card wid in" style="--i:1;min-height:120px;background:var(--limes)"><div class="big">${g('pass')}</div><div class="lab">өтті</div></div><div class="card wid in" style="--i:2;min-height:120px;background:var(--peach)"><div class="big">${g('part')}</div><div class="lab">ішінара</div></div><div class="card wid in" style="--i:3;min-height:120px;background:var(--badbg)"><div class="big">${g('fail')}</div><div class="lab">өтпеді</div></div></div>
+ <div class="bar" style="margin:0 0 16px"><button class="btn" id="tall"${AI.on()?'':' disabled'}>Барлығын іске қосу</button><button class="btn ghost" id="tcp">Кестені көшіру (Excel/Word)</button><button class="btn ghost" id="tclr">Нәтижелерді тазалау</button></div>
+ <p class="note" style="margin-top:-6px">«Нақты нәтиже» — AI-дың шын жауабы. Бағаны (өтті / ішінара / өтпеді) сіз қоясыз. Нәтижелер осы браузерде сақталады.</p>
+ ${TC.map(([cat,inp,mode,exp],i)=>{const r=S.tests['t'+i]||{};return `<div class="tc in" style="--i:${Math.min(i,8)}"><span class="no">${i+1}</span><div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill ${mode=='ask'?'v':''}">${cat}</span><span class="tag">${mode=='ask'?'Сұрақ қою':'Мәтінді талдау'}</span><button class="btn sm ghost" data-run="${i}" style="margin-left:auto"${AI.on()?'':' disabled'}>Іске қосу</button></div>
+  <div class="io"><div><b>Кіріс</b>${esc(inp||'(бос)')}</div><div><b>Күтілетін нәтиже</b>${esc(exp)}</div></div><div class="io" style="grid-template-columns:minmax(0,1fr)"><div><b>Нақты нәтиже${r.at?' · '+fmtD(r.at):''}</b><span id="tr${i}">${esc(r.out||'Әлі іске қосылмаған')}</span></div></div>
+  <div class="bar"><div class="grade" data-g="${i}">${[['pass','Өтті'],['part','Ішінара'],['fail','Өтпеді']].map(([k,l])=>`<button data-g="${k}" class="${r.g==k?'on':''}">${l}</button>`).join('')}</div><input class="inp" data-n="${i}" style="flex:1;min-width:180px;padding:9px 14px;border-radius:99px;font-size:14px" placeholder="Ескерту (міндетті емес)" value="${esc(r.n||'')}"></div></div></div>`}).join('')}`};
+Vw.tests.after=()=>{$$('[data-run]').forEach(b=>b.onclick=async()=>{b.disabled=true;await runTest(+b.dataset.run);b.disabled=false});
+ $$('.grade').forEach(gw=>gw.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k='t'+gw.dataset.g;S.tests[k]=Object.assign(S.tests[k]||{},{g:b.dataset.g});save();render(true)});
+ $$('[data-n]').forEach(n=>n.onchange=()=>{const k='t'+n.dataset.n;S.tests[k]=Object.assign(S.tests[k]||{},{n:n.value});save()});
+ $('#tall').onclick=async()=>{const b=$('#tall');b.disabled=true;for(let i=0;i<TC.length;i++){b.textContent=`Орындалуда ${i+1}/${TC.length}…`;await runTest(i)}render(true)};
+ $('#tclr').onclick=()=>{S.tests={};save();render(true)};
+ $('#tcp').onclick=()=>{const G={pass:'Өтті',part:'Ішінара',fail:'Өтпеді'},cl=s=>String(s||'').replace(/[\t\n]+/g,' ');
+  copyOut('Тестілеу нәтижелері',['№\tТестілік жағдай\tКіріс\tКүтілетін нәтиже\tНақты нәтиже\tБаға\tЕскерту',...TC.map(([c,inp,,exp],i)=>{const r=S.tests['t'+i]||{};return [i+1,c,inp,exp,r.out,G[r.g]||'',r.n].map(cl).join('\t')})].join('\n'))}};
+async function copyOut(title,text){try{await navigator.clipboard.writeText(text);toast('Көшірілді ✓')}catch(e){$('#mt').textContent=title;$('#mx').value=text;$('#modal').classList.add('show');$('#mx').select()}}
+$('#mc').onclick=()=>$('#modal').classList.remove('show');
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#111214;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:60;animation:up .3s';document.body.append(d);setTimeout(()=>d.remove(),1800)}
+
+/* about: project passport */
+const PF=[['name','Жобаның атауы','AI Kazakh Tutor'],['problem','Шешілетін кәсіби проблема','Қазақ тілін үйренушілер грамматикалық қателерін өз бетінше анықтап, себебін түсіне алмайды; мұғалімнің әр оқушыға жеке кері байланыс беруге уақыты жеткіліксіз.'],['aud','Мақсатты аудитория','Мектеп оқушылары, студенттер және қазақ тілін екінші тіл ретінде үйренушілер.'],['goal','Мақсаты мен міндеттері','Мәтіндегі қатені анықтап, түсіндіріп, түзетіп, қайта тексеретін AI көмекші жасау; грамматикалық тақырыптар мен жаттығулар арқылы прогресті бақылау.'],['tool','Қолданылатын ЖИ құралдары','Claude (Anthropic) үлкен тілдік моделі: мәтінді талдау, жіктеу, кері байланыс және тапсырма генерациясы. Қосылу: Claude артефакт ортасы немесе Claude API (server.js).'],['prod','Әзірленетін өнім','Веб-қосымша (интерактивті платформа).'],['func','Негізгі үш функция','1) Мәтінді талдау: сөз табы, сөйлем мүшесі, қате және түсіндірме. 2) Түзету және қайта тексеру циклі. 3) Тақырыптық жаттығулар (дайын және AI құрастырған) мен прогресті бақылау.'],['test','Тестілеу әдісі','13 тестілік жағдай (қалыпты, күрделі, екіұшты, қате алғышарт, мәдени, қате енгізу): күтілетін және нақты нәтиже салыстырылып, бағаланады («Тестілеу» бөлімі).'],['authors','Авторлық үлес','Топ мүшелерінің аты-жөні мен әрқайсысының үлесін жазыңыз.']];
+Vw.about=()=>`<div class="grid2" style="margin-bottom:22px"><section class="card in"><h3>Жоба паспорты</h3>${PF.map(([k,l,d])=>`<div class="fld"><span>${l}</span><textarea data-pf="${k}" rows="${k=='name'||k=='prod'?1:3}">${esc(S.pass[k]??d)}</textarea></div>`).join('')}<div class="bar"><button class="btn" id="pcp">Паспортты көшіру</button><span class="tag">Өзгерістер автоматты сақталады.</span></div></section>
+ <div style="display:grid;gap:22px;align-content:start"><section class="card in" style="--i:1"><h3>Жұмыс сызбасы</h3><div class="flow"><div style="background:var(--limes)"><b>1. Кіріс</b>Пайдаланушы қазақша мәтін не сұрақ енгізеді</div><span class="ar">→</span><div style="background:#f1f1ee"><b>2. Тексеру</b>Бос/кирилл емес мәтінді тоқтату, жеке деректі жасыру</div><span class="ar">→</span><div style="background:var(--blk);color:#fff"><b>3. ЖИ өңдеуі</b>Claude моделі құрылымды JSON талдау қайтарады</div><span class="ar">→</span><div style="background:var(--peach)"><b>4. Шығыс</b>Қателер, сөз таптары, мүшелер, балама, тапсырма</div><span class="ar">↺</span><div style="background:#efeafd"><b>5. Қайта тексеру</b>Оқушы түзетеді, жүйе қайта талдайды, тарихқа сақтайды</div></div></section>
+ <section class="card in" style="--i:2"><h3>Шектеулер</h3><ul style="margin:0;padding-left:20px;font-size:14px"><li>AI қателесуі мүмкін, әсіресе екіұшты және сирек сөздерде: нәтижені мұғалім тексеруі керек.</li><li>Интернет пен Claude қызметі қажет; лимит біткенде талдау уақытша тоқтайды.</li><li>Прогресс пен тарих тек осы браузерде сақталады, басқа құрылғыға ауыспайды.</li><li>Дайын жаттығулар 22 тапсырмамен шектелген; AI жаттығулары тексеруді қажет етеді.</li></ul></section>
+ <section class="card in" style="--i:3;background:var(--limes)"><h3>Қауіпсіздік және адалдық</h3><ul style="margin:0;padding-left:20px;font-size:14px"><li>Телефон, email және ЖСН жіберер алдында автоматты түрде жасырылады.</li><li>API кілті тек серверде сақталады, браузерге берілмейді.</li><li>Демо үлгі нақты AI жауабы емес екені әрдайым белгіленеді.</li><li>Тәуелділік: интернет және Claude (Anthropic) қызметі; сервер нұсқасында ақылы API.</li></ul></section></div></div>
+ <section class="card in" style="--i:4"><div class="bhead"><h3>Жетілдіру журналы</h3><span class="tag">табылған кемшілік → түзету → қайта тексеру нәтижесі</span><button class="btn sm lime" id="ladd" style="margin-left:auto">+ Жол қосу</button></div>
+ <div style="overflow-x:auto"><table class="log"><thead><tr><th>№</th><th>Кемшілік</th><th>Түзету әрекеті</th><th>Қайта тексеру нәтижесі</th><th></th></tr></thead><tbody>${S.log.map((l,i)=>`<tr><td style="padding:14px 8px">${i+1}</td>${['p','f','r'].map(k=>`<td><input data-l="${i}" data-k="${k}" value="${esc(l[k])}" placeholder="${k=='r'?'Тестілеу бөлімінен нәтиже':''}" aria-label="${k}"></td>`).join('')}<td><button class="btn sm ghost" data-ld="${i}" aria-label="Жолды өшіру">×</button></td></tr>`).join('')}</tbody></table></div>
+ <div class="note">Алғашқы екі жол — осы нұсқада жасалған нақты өзгерістер; «Қайта тексеру нәтижесін» тестілеуден кейін толтырыңыз.</div><div class="bar"><button class="btn ghost" id="lcp">Журналды көшіру</button></div></section>`;
+Vw.about.after=()=>{$$('[data-pf]').forEach(t=>t.oninput=()=>{S.pass[t.dataset.pf]=t.value;save()});
+ $('#pcp').onclick=()=>copyOut('Жоба паспорты',PF.map(([k,l,d])=>`${l}: ${S.pass[k]??d}`).join('\n'));
+ $$('[data-l]').forEach(t=>t.oninput=()=>{S.log[+t.dataset.l][t.dataset.k]=t.value;save()});
+ $$('[data-ld]').forEach(b=>b.onclick=()=>{S.log.splice(+b.dataset.ld,1);save();render(true)});
+ $('#ladd').onclick=()=>{S.log.push({p:'',f:'',r:''});save();render(true)};
+ $('#lcp').onclick=()=>copyOut('Жетілдіру журналы',['№\tКемшілік\tТүзету әрекеті\tҚайта тексеру нәтижесі',...S.log.map((l,i)=>[i+1,l.p,l.f,l.r].join('\t'))].join('\n'))};
+
+/* profile */
+Vw.profile=()=>{const [d,c]=tot();return `<div class="grid2"><section class="card in"><div class="prof"><span class="me">${esc((S.name||'?')[0])}</span><div><b style="font-size:20px">${esc(S.name)}</b><div class="tag">Оқушы · ${d} тапсырма · ${d?Math.round(c/d*100):0}% дұрыс · ${Object.keys(S.vocab).length} сөз</div></div></div>
+ <form id="pf"><div class="fld"><span>Атыңыз</span><input class="inp" id="pn" value="${esc(S.name)}" maxlength="40"></div><div class="fld"><span>Күнделікті мақсат (тапсырма саны)</span><input class="inp" id="pg" type="number" min="1" max="100" value="${+S.goal||10}"></div><button class="btn">Сақтау</button> <span class="tag" id="ps"></span></form></section>
+ <section class="card in" style="--i:1"><h3>AI баптаулары</h3>${aiStatus()}<p style="font-size:14px;color:#4a4c51;margin:0">AI бөлек қабат арқылы жұмыс істейді: Claude ішінде ашылғанда Claude-тың өзі, жеке серверде <code>server.js</code> арқылы Claude API. API кілті тек серверде сақталады.</p>
+ <h3 style="margin-top:22px">Деректер</h3><p style="font-size:14px;color:#4a4c51;margin:0 0 12px">${S.demo?'Қазір демо бастапқы деректер көрсетіліп тұр.':'Тек сіздің нақты нәтижелеріңіз сақталған.'} Барлық дерек осы браузерде ғана сақталады.</p>
+ <div class="bar"><button class="btn ghost" id="pr">Прогресті нөлден бастау</button><button class="btn ghost" id="pd">Демо деректерді қайтару</button></div><p class="note">Нөлден бастау жаттығу прогресін тазалайды; AI талдау тарихы, тест нәтижелері мен паспорт сақталады.</p></section></div>`};
+Vw.profile.after=()=>{$('#pf').onsubmit=e=>{e.preventDefault();S.name=$('#pn').value.trim()||'Оқушы';S.goal=Math.max(1,Math.min(100,+$('#pg').value||10));save();render(true);$('#ps').textContent='Сақталды ✓'};
+ $('#pr').onclick=()=>{Object.assign(S,{demo:false,days:{},ok:{},topics:{}});save();render(true)};
+ $('#pd').onclick=()=>{const k={hist:S.hist,vocab:S.vocab,tests:S.tests,log:S.log,pass:S.pass};S=Object.assign(seed(),k,{name:S.name,goal:S.goal});fix();save();render(true)}};
+
+/* ---------- router, topbar ---------- */
+function render(soft){let h=(location.hash||'#home').slice(1),view=h,arg;
+ if(h.startsWith('grammar-')){view='topic';arg=h.slice(8)}
+ if(!Vw[view])view='home';
+ const pg=view=='topic'?'grammar':view;$('.top').dataset.v=view;
+ $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p==pg));
+ $('#ttl').textContent=view=='home'?`Сәлем, ${S.name||'оқушы'}!`:view=='topic'?(T.find(t=>t.id==arg)||{n:'Грамматика'}).n:PAGES.find(p=>p[0]==pg)[1];
+ $('#stl').textContent=view=='home'?'Бүгін қазақ тілін бірге жетілдірейік.':view=='topic'?'Грамматика · ереже, мысал, жаттығу':SUBS[pg]||'';
+ const ae=document.activeElement,keep=ae&&ae.id&&$('#view').contains(ae)?ae.id:null,v=$('#view');
+ v.innerHTML=Vw[view](arg);if(Vw[view].after)Vw[view].after(arg);
+ if(!soft){v.classList.remove('view');void v.offsetWidth;v.classList.add('view')}else v.querySelectorAll('.in').forEach(x=>x.classList.remove('in'));
+ if(!soft)animateCounters();
+ $('#me').textContent=(S.name||'?')[0];
+ if(keep&&$('#'+keep))$('#'+keep).focus()}
+let lastHash=location.hash;
+addEventListener('hashchange',()=>{if(location.hash!==lastHash){lastHash=location.hash;render();scrollTo(0,0)}});
+const tick=()=>{const d=new Date();$('#clk').textContent=d.toLocaleTimeString('kk-KZ',{hour:'2-digit',minute:'2-digit'});$('#dt').innerHTML=`${d.getDate()} ${MN[d.getMonth()]}, ${DL[(d.getDay()+6)%7]}<b>${week()[6].v} / ${+S.goal||10} тапсырма</b>`};tick();setInterval(tick,30000);
+const IDX=[...PAGES.map(p=>({h:p[0],n:p[1],s:'Бөлім'})),...T.map(t=>({h:'grammar-'+t.id,n:t.n,s:'Грамматика · '+t.q})),...Object.entries(EXT).map(([k,v])=>({h:'exercises',n:v,s:'Жаттығу түрі',f:k}))];
+function srch(){const v=norm($('#srchI').value),r=IDX.filter(x=>!v||norm(x.n+' '+x.s).includes(v)).slice(0,8);
+ $('#srchP').innerHTML=r.map(x=>`<a class="it" href="#${x.h}" data-f="${x.f||''}">${esc(x.n)}<small>${esc(x.s)}</small></a>`).join('')||'<div class="it">Ештеңе табылмады</div>';$('#srchP').classList.add('show')}
+$('#srchI').oninput=srch;$('#srchI').onfocus=srch;
+$('#srchI').onkeydown=e=>{if(e.key=='Enter'){const a=$('#srchP a');if(a)a.click()}};
+$('#srchP').onclick=e=>{const a=e.target.closest('a');if(a&&a.dataset.f){exF=a.dataset.f;if(location.hash=='#exercises')render()}$('#srchP').classList.remove('show');$('#srchI').value=''};
+$('#notB').onclick=e=>{e.stopPropagation();$('#notP').classList.toggle('show');$('#ndot').style.display='none';
+ const w=week()[6].v,g=+S.goal||10,hard=T.map(t=>{const [a,b]=S.topics[t.id]||[0,0];return{t,p:a?b/a:1,a}}).filter(x=>x.a).sort((x,y)=>x.p-y.p)[0];
+ $('#notP').innerHTML=`<a class="it" href="#exercises"><b>Бүгінгі мақсат</b><small>${w>=g?'Орындалды! Жарайсыз.':`${w} / ${g} тапсырма орындалды.`}</small></a>${hard?`<a class="it" href="#grammar-${hard.t.id}"><b>Ұсыныс</b><small>«${esc(hard.t.n)}» тақырыбын қайталаңыз (${Math.round(hard.p*100)}%).</small></a>`:''}<a class="it" href="#tests"><b>Тестілеу</b><small>${TC.filter((_,i)=>(S.tests['t'+i]||{}).out).length} / ${TC.length} сынақ орындалды.</small></a>`};
+document.addEventListener('click',e=>{if(!e.target.closest('.pop')&&e.target.id!='srchI'){$('#notP').classList.remove('show');$('#srchP').classList.remove('show')}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){$('#notP').classList.remove('show');$('#srchP').classList.remove('show');$('#modal').classList.remove('show')}});
+render();AI.init();
+}
+</script>
+</body>
+</html>
