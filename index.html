@@ -381,10 +381,10 @@ const fmtD=t=>{const d=new Date(t);return `${d.getDate()} ${MN[d.getMonth()]}`};
 function mask(t){let n=0;const r=String(t).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,()=>(n++,'[email жасырылды]')).replace(/\b\d{12}\b/g,()=>(n++,'[ЖСН жасырылды]')).replace(/(\+?\d[\d\s()-]{8,}\d)/g,()=>(n++,'[телефон жасырылды]'));return {t:r,n}}
 
 /* ---------- AI layer ---------- */
-const AI={mode:'checking',sample:null,
+const AI={mode:'checking',sample:null,prov:'',
  async init(){
   try{if(window.claude&&claude.use){const s=await claude.use('sample');if(s){this.sample=s;this.mode='artifact';return render(true)}}}catch(e){}
-  try{const r=await fetch('api/health');if(r.ok){const j=await r.json();if(j.ok){this.mode='server';return render(true)}}}catch(e){}
+  try{const r=await fetch('api/health');if(r.ok){const j=await r.json();if(j.ok){this.mode='server';this.prov=j.provider=='gemini'?'Google Gemini':'Claude API';return render(true)}}}catch(e){}
   this.mode='off';render(true)},
  on(){return this.mode==='artifact'||this.mode==='server'},
  async ask(input){
@@ -456,7 +456,7 @@ Vw.home.after=()=>{$('#metric').onclick=e=>{const b=e.target.closest('button');i
 
 /* assistant */
 let aTab='analyze',chat=[],openHist=null,cur=null;
-const aiStatus=()=>AI.mode==='artifact'?'<div class="status on">● AI қосулы: талдауды Claude (Anthropic) моделі жасайды. AI да қателесуі мүмкін, нәтижені тексеріп отырыңыз.</div>':AI.mode==='server'?'<div class="status on">● AI қосулы: сервер арқылы Claude API.</div>':AI.mode==='checking'?'<div class="status info"><span class="spin"></span> AI байланысы тексерілуде…</div>':'<div class="status off">AI қосылмаған. Нақты талдау үшін жобаны сервермен іске қосыңыз (README.md, Claude API кілті қажет). Сақталған талдауларды және демо үлгіні көруге болады, демо нақты AI жауабы емес.</div>';
+const aiStatus=()=>AI.mode==='artifact'?'<div class="status on">● AI қосулы: талдауды Claude (Anthropic) моделі жасайды. AI да қателесуі мүмкін, нәтижені тексеріп отырыңыз.</div>':AI.mode==='server'?`<div class="status on">● AI қосулы: сервер арқылы ${AI.prov||'AI API'}. AI да қателесуі мүмкін, нәтижені тексеріп отырыңыз.</div>`:AI.mode==='checking'?'<div class="status info"><span class="spin"></span> AI байланысы тексерілуде…</div>':'<div class="status off">AI қосылмаған. Нақты талдау үшін серверге AI кілтін қосыңыз (Gemini немесе Claude, README.md). Сақталған талдауларды және демо үлгіні көруге болады, демо нақты AI жауабы емес.</div>';
 Vw.assistant=()=>`${aiStatus()}<div class="tabs" id="atabs"><button data-t="analyze">Мәтінді талдау</button><button data-t="ask">Сұрақ қою</button><button data-t="write">Мәтін құрастыру</button></div><div id="apane"></div>`;
 Vw.assistant.after=()=>{$('#atabs').onclick=e=>{const b=e.target.closest('button');if(b){aTab=b.dataset.t;pane()}};if(openHist!=null){aTab='analyze'}pane();if(openHist!=null){const h=S.hist[openHist];openHist=null;if(h){$('#atx').value=h.text;cur=h;showAnalysis(h.a,'saved',h)}}};
 function pane(){$$('#atabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==aTab));const p=$('#apane'),off=!AI.on();
